@@ -17,8 +17,8 @@
 - Someone with several phone numbers and emails gets several small refunds.
 - Anyone who knows a payment ID can claim on it. A real shop needs a private claim link per order.
 - Cloth that moved between the two photos: 3 of 24 honest claims wrongly flagged, 3 of 24 can't tell.
-- On real photos it is too cautious: 62 of 120 honest cases came back "can't tell", mostly when the second photo was taken from
-  far to the side or zoomed.
+- On real photos it is too cautious: 62 of 120 honest cases came back "can't tell", when the second
+  photo differed a lot in angle, zoom, light or sharpness.
 - Cluttered 3D scenes and plain surfaces: always "can't tell", so a person looks.
 
 ## Not tested yet

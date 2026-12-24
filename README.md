@@ -48,7 +48,7 @@ and buildings, not products, and **the edits were made by code, not by an AI pho
 - **Counting everything sent to a person:** recall 360/360, precision 360/423.
 - **Counting only "the photos disagree":** recall 162/360, precision 162/163. It mostly says "can't tell" instead of guessing.
 - **Cost of a false alarm:** 63 of 120 honest cases wait for a person. None is refused. With the two easiest second photos it
-  is 18 of 48, which is why the page asks the buyer to move the phone only a little.
+  is 18 of 48. The page already asks the buyer to move the phone only a little.
 - The three boxes in a pair share the same photos, so treat this as 40 pairs, not 120 independent tests.
 
 ### Simulated photos
