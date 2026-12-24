@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blink: claims to review</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/style.css"></head><body><main>
+<header><h1>Claims</h1><span class="tag" id="mode"></span><span class="tag" id="ai"></span><a class="soft right" href="/">Buyer's view</a></header>
+<form id="login" style="display:flex;gap:10px;align-items:end;max-width:460px;margin-bottom:20px"><label style="flex:1;margin:0">Reviewer key<input type="password" id="key" autocomplete="off"></label><button class="main">Open</button></form>
+<p id="msg" class="soft" role="status"></p><div id="list"></div><p><button id="reset" hidden>Reset demo</button></p>
+</main><script>
+const $ = id => document.getElementById(id); let timers = [], dry = false;
+const names = {NEEDS_PERSON: ['Needs a person', 'stop'], AUTO_REFUNDED: ['Refunded at once', 'go'], APPROVED: ['Approved by a person', 'go'], REJECTED: ['Rejected by a person', 'stop'],
+  REFUND_FAILED: ['Refund not confirmed', 'stop'], REFUNDING: ['Refunding…', ''], ALREADY_REFUNDED: ['Already refunded', '']};
+fetch('/api/mode').then(r => r.json()).then(m => { $('mode').textContent = m.payments; $('ai').textContent = m.reader; dry = m.dry; });
+const call = (url, method = 'GET') => fetch(url, {method, headers: {'X-Reviewer-Key': $('key').value}});
+const el = (tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
+async function load() { timers.forEach(clearInterval); timers = []; const r = await call('/api/claims');
+  if (!r.ok) { $('msg').textContent = 'That key is not right. It is printed in the window where the app runs.'; return; }
+  const claims = await r.json(), list = document.createDocumentFragment(); $('login').hidden = true; $('reset').hidden = !dry;
+  $('msg').textContent = claims.length ? '' : 'No claims yet.';
+  for (const c of claims) { const card = el('article', '', 'claim'), flip = el('div', '', 'flip'), side = el('div'), [label, cls] = names[c.status];
+    const pics = await Promise.all(['a', 'b'].map(async n => { const i = el('img'); i.alt = `Claim ${c.id}, photo ${n === 'a' ? 1 : 2}`; i.src = URL.createObjectURL(await (await call(`/api/claims/${c.id}/photo/${n}`)).blob()); return i; }));
+    const cap = el('span'); flip.append(...pics, cap); let k = 0; const turn = () => { pics[0].hidden = k % 2; pics[1].hidden = !(k % 2); cap.textContent = 'Photo ' + (k++ % 2 + 1); }; turn(); timers.push(setInterval(turn, 700));
+    side.append(el('h2', `Claim ${c.id}: ₹${(c.amount_paise / 100).toLocaleString('en-IN')}`), el('p', label, 'status ' + cls)); if (c.message) side.append(el('p', `“${c.message}”`));
+    if (c.reasons) { side.append(el('div', 'Why a person must look:', 'soft')); const ul = el('ul'); c.reasons.split('; ').forEach(t => ul.append(el('li', t))); side.append(ul); }
+    if (['NEEDS_PERSON', 'REFUND_FAILED'].includes(c.status)) for (const [t, ok, k2] of [['Refund', true, 'go'], ['Reject', false, 'stop']]) { const b = el('button', t, k2);
+      b.onclick = async () => { b.disabled = true; const r = await call(`/api/claims/${c.id}/decision?approve=${ok}`, 'POST'); const j = await r.json(); await load(); if (j.error) $('msg').textContent = j.error; }; side.append(b, ' '); }
+    const log = el('details'); log.append(el('summary', 'History')); c.events.forEach(e => log.append(el('div', new Date(e.at * 1000).toLocaleTimeString() + '  ' + e.what))); log.append(el('div', c.payment_id)); side.append(log);
+    card.append(flip, side); list.append(card); }
+  $('list').replaceChildren(list); }
+$('login').onsubmit = e => { e.preventDefault(); load(); };
+$('reset').onclick = async () => { await call('/api/reset', 'POST'); load(); };
+</script></body></html>

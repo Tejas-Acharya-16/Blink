@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blink: damage claim</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/static/style.css"></head><body><main>
+<header><h1>Report a damaged item</h1><span class="tag" id="mode"></span><span class="tag" id="ai"></span>
+  <a class="soft right" href="/review">Seller's view</a></header>
+<p id="samples" class="soft" hidden>Sample claims (computer-drawn): </p>
+<div class="two">
+  <label>Payment ID<input type="text" id="pay" autocomplete="off" spellcheck="false"></label>
+  <label>What is wrong?<input type="text" id="message" maxlength="500"></label>
+</div>
+<div class="two">
+  <section><h2>Photo 1</h2><p class="soft" id="hint1">Lay the item flat. Do not move it until both photos are taken.</p>
+    <video id="cam" autoplay playsinline muted hidden></video><canvas id="c1" hidden></canvas>
+    <p style="margin-top:10px"><button id="open">Open camera</button> <button id="shoot1" class="main" hidden>Take photo 1</button>
+    <input type="file" id="file1" accept="image/*" hidden aria-label="Photo 1 file"></p></section>
+  <section id="second" hidden><h2>Photo 2</h2><p class="soft" id="hint2"></p>
+    <div id="slot2"></div><canvas id="c2" hidden></canvas>
+    <p style="margin-top:10px"><button id="shoot2" class="main" hidden>Take photo 2</button>
+    <input type="file" id="file2" accept="image/*" hidden aria-label="Photo 2 file"></p></section>
+</div>
+<p><button id="send" class="main" disabled>Send claim</button> <button id="again" hidden>New claim</button></p>
+<p class="answer" id="out" role="status"></p><p class="soft" id="boxtxt"></p>
+<p class="soft"><a href="/?upload=1" id="useFiles">Use saved photos instead (testing)</a></p>
+</main><script>
+const $ = id => document.getElementById(id), upload = new URLSearchParams(location.search).has('upload');
+const angles = ['a little to the LEFT', 'a little to the RIGHT', 'a little HIGHER', 'a little LOWER'];
+let box = null, shot1 = null, shot2 = null, clean = null, start = null;
+fetch('/api/mode').then(r => r.json()).then(m => { $('mode').textContent = m.payments; $('ai').textContent = m.reader; if (m.dry) samples(); });
+if (upload) { $('open').hidden = $('useFiles').hidden = true; $('file1').hidden = false; }
+
+function draw(c, src, w, h) { const k = Math.min(1, 1280 / Math.max(w, h)); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); c.hidden = false; }
+const jpeg = c => new Promise(ok => c.toBlob(ok, 'image/jpeg', .92));
+async function first(src, w, h) { const c = $('c1'); box = shot2 = null; draw(c, src, w, h);
+  clean = c.getContext('2d').getImageData(0, 0, c.width, c.height); shot1 = await jpeg(c); $('cam').hidden = true; $('shoot1').hidden = true; $('second').hidden = true; $('send').disabled = true; $('hint1').textContent = 'Now drag a box around the damage.'; }
+function showBox() { const c = $('c1'), g = c.getContext('2d'); g.putImageData(clean, 0, 0); g.strokeStyle = '#ffd400'; g.lineWidth = Math.max(4, c.width / 200);
+  g.strokeRect(box.x * c.width, box.y * c.height, box.w * c.width, box.h * c.height); }
+function askSecond() { $('second').hidden = false; $('hint2').textContent = 'Move the phone ' + angles[Math.floor(Math.random() * 4)] + '. Keep the damage in view.';
+  if (upload) { $('file2').hidden = false; return; } if ($('cam').srcObject) { $('slot2').append($('cam')); $('cam').hidden = false; $('cam').play(); $('shoot2').hidden = false; } }
+async function second(src, w, h) { draw($('c2'), src, w, h); shot2 = await jpeg($('c2')); $('cam').hidden = true; $('shoot2').hidden = true; $('send').disabled = false; }
+
+$('open').onclick = async () => { try {
+  $('cam').srcObject = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment', width: {ideal: 1920}, height: {ideal: 1080}}});
+  $('cam').hidden = false; $('open').hidden = true; $('shoot1').hidden = false; } catch (e) { $('hint1').textContent = 'Camera not available: ' + e.message; } };
+$('shoot1').onclick = () => first($('cam'), $('cam').videoWidth, $('cam').videoHeight);
+$('shoot2').onclick = () => second($('cam'), $('cam').videoWidth, $('cam').videoHeight);
+for (const [id, use] of [['file1', first], ['file2', second]]) $(id).onchange = async e => { if (!e.target.files[0]) return;
+  const im = await createImageBitmap(e.target.files[0], {imageOrientation: 'from-image'}); use(im, im.width, im.height); };
+
+// the canvas is letterboxed inside its box, so convert the pointer to picture coordinates
+const at = e => { const c = $('c1'), r = c.getBoundingClientRect(), k = Math.min(r.width / c.width, r.height / c.height), clamp = v => Math.min(1, Math.max(0, v));
+  return [clamp((e.clientX - r.left - (r.width - c.width * k) / 2) / (c.width * k)), clamp((e.clientY - r.top - (r.height - c.height * k) / 2) / (c.height * k))]; };
+$('c1').onpointerdown = e => { start = at(e); $('c1').setPointerCapture(e.pointerId); };
+$('c1').onpointermove = e => { if (!start) return; const [x, y] = at(e);
+  box = {x: Math.min(x, start[0]), y: Math.min(y, start[1]), w: Math.abs(x - start[0]), h: Math.abs(y - start[1])}; showBox(); };
+$('c1').onpointerup = () => { start = null; if (!box || box.w < .02 || box.h < .02) return; if (!shot2) askSecond();
+  if (upload) $('boxtxt').textContent = 'box.txt: ' + [box.x, box.y, box.w, box.h].map(v => v.toFixed(4)).join(' '); };
+
+$('send').onclick = async () => { $('send').disabled = true; $('out').className = 'answer'; $('out').textContent = 'Checking…';
+  const f = new FormData(); f.append('paymentId', $('pay').value.trim()); f.append('message', $('message').value);
+  f.append('photoA', shot1, 'a.jpg'); f.append('photoB', shot2, 'b.jpg'); for (const k of 'xywh') f.append(k, box[k]);
+  let j, ok = false; try { const r = await fetch('/api/claims', {method: 'POST', body: f}); ok = r.ok; j = await r.json(); } catch { j = {error: 'The app did not answer. Is it still running?'}; }
+  $('out').textContent = j.message || 'Not sent: ' + j.error; if (j.refunded) $('out').classList.add('go'); $('again').hidden = !ok; $('send').disabled = ok; };
+$('again').onclick = () => location.reload();
+
+async function samples() { const list = await (await fetch('/static/samples/samples.json')).json(); $('samples').hidden = false;
+  for (const s of list) { const b = document.createElement('button'); b.textContent = s.title; b.style.cssText = 'padding:4px 10px;font-size:15px;margin:2px 4px';
+    b.onclick = async () => { const get = async n => createImageBitmap(await (await fetch(`/static/samples/${s.name}-${n}.jpg`)).blob());
+      const [a, b2] = [await get('a'), await get('b')]; $('pay').value = s.pay; $('message').value = s.message; $('out').textContent = ''; $('open').hidden = true;
+      await first(a, a.width, a.height); const [x, y, w, h] = s.box; box = {x, y, w, h}; showBox(); $('second').hidden = false; $('hint1').textContent = 'The box marks the damage.'; $('hint2').textContent = 'The same item from another angle.';
+      await second(b2, b2.width, b2.height); };
+    $('samples').append(b); } }
+</script></body></html>

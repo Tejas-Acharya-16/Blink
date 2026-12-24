@@ -1,0 +1,6 @@
+data/
+dataset/
+.venv/
+__pycache__/
+.env
+blink.gif

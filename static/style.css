@@ -1,0 +1,20 @@
+:root{--ink:#1b1d1a;--soft:#62665c;--line:#d9dbd2;--paper:#f6f6f1;--card:#fff;--go:#1d6b45;--stop:#a3341f;--mark:#ffd400}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:20px 24px 48px}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:20px}
+h1{font-size:26px;margin:0;letter-spacing:-.01em} h2{font-size:19px;margin:0 0 6px} p{margin:0 0 10px}
+.soft{color:var(--soft);font-size:15px} .right{margin-left:auto}
+.tag{font-size:13px;border:1px solid var(--line);background:var(--card);padding:2px 8px;border-radius:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px} @media(max-width:760px){.two{grid-template-columns:1fr}}
+label{display:block;font-weight:600;margin-bottom:12px} input[type=text],input[type=password],textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;font:inherit;font-weight:400;border:1px solid #aeb2a5;border-radius:4px;background:#fff}
+button{font:inherit;font-weight:600;padding:10px 18px;border-radius:4px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:#fff} button.go{background:var(--go);border-color:var(--go);color:#fff} button.stop{background:#fff;border-color:var(--stop);color:var(--stop)}
+button:disabled{opacity:.4;cursor:default} :focus-visible{outline:3px solid #4a7dda;outline-offset:2px}
+canvas,video{display:block;width:100%;max-height:440px;object-fit:contain;background:#e8e9e2;border-radius:4px;touch-action:none}
+.answer{font-size:22px;font-weight:600;margin:18px 0 0;min-height:32px} .answer.go{color:var(--go)}
+.claim{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin-bottom:18px;display:grid;grid-template-columns:minmax(0,440px) 1fr;gap:22px}
+@media(max-width:760px){.claim{grid-template-columns:1fr}}
+.flip{position:relative} .flip img{width:100%;display:block;border-radius:4px} .flip span{position:absolute;left:8px;bottom:8px;background:var(--ink);color:#fff;font-size:14px;padding:3px 9px;border-radius:3px}
+.status{font-weight:700} .status.go{color:var(--go)} .status.stop{color:var(--stop)} ul{margin:6px 0 12px;padding-left:20px} details{margin-top:12px;font-size:14px;color:var(--soft)}
+[hidden]{display:none!important}
