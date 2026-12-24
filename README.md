@@ -32,21 +32,39 @@ Without keys it is a dry run and moves no money. For Razorpay Test Mode or the A
 and fill it in. Live Razorpay keys are refused.
 
 ## Results
-**Simulated**: drawn marks on six pictures the limits were not tuned on, second views made by computer, with blur, shadow,
-uneven light, JPEG loss and cloth that moved. Not yet run on real claim photos.
 
-| Claims | n | Paid fast | Sent to a person |
+### Real photos
+40 pairs of real camera photos from the public Oxford affine set: 8 scenes, each with 5 second photos that get harder (angle,
+zoom, light, blur, JPEG). Three boxes per pair. The limits were fixed before this test. The scenes are walls, tree bark, a boat
+and buildings, not products, and **the edits were made by code, not by an AI photo editor**.
+
+| Cases | n | Photo check agrees (can be paid fast) | Sent to a person |
 | --- | --- | --- | --- |
-| Honest | 216 | 208 | **8** (3 wrongly flagged, 5 can't tell) |
+| Honest: nothing edited | 120 | 57 | **63** (62 can't tell, 1 wrongly flagged) |
+| Mark drawn separately in each photo | 120 | **0** | 120 |
+| Real pixels pasted in, separately in each photo | 120 | **0** | 120 |
+| Real pixels pasted into photo 1 only | 120 | **0** | 120 |
+
+- **Counting everything sent to a person:** recall 360/360, precision 360/423.
+- **Counting only "the photos disagree":** recall 162/360, precision 162/163. It mostly says "can't tell" instead of guessing.
+- **Cost of a false alarm:** 63 of 120 honest cases wait for a person. None is refused. With the two easiest second photos it
+  is 18 of 48, which is why the page asks the buyer to move the phone only a little.
+- The three boxes in a pair share the same photos, so treat this as 40 pairs, not 120 independent tests.
+
+### Simulated photos
+Drawn marks on six pictures the limits were not tuned on, second views made by computer, with blur, shadow, uneven light,
+JPEG loss and cloth that moved.
+
+| Claims | n | Photo check agrees | Sent to a person |
+| --- | --- | --- | --- |
+| Honest | 216 | 208 | 8 (3 wrongly flagged, 5 can't tell) |
 | Damage faked separately in each photo, or in only one | 432 | **0** | 432 |
 | One marked photo reused as both | 24 | **24** | 0 |
 
-- Leaving out the reused photo: precision 432/440, recall 432/432. Counting it: recall 432/456.
-- **Cost of a false alarm:** 8 of 216 honest buyers wait for a person. None is refused.
-- The reused photo is the known gap, which is why the ₹500 cap and the once-per-customer rule exist.
+The reused photo is the known gap. It is why the ₹500 cap and the once-per-customer rule exist.
 
-Raw output: `dev/results.txt`. Repeat it: `pip install -r requirements-dev.txt`, then `python dev/stress.py --held` and
-`python dev/reuse_test.py`. On your own photos: `python dev/evaluate.py dataset`.
+Raw output: `dev/results.txt`. Repeat it: `pip install -r requirements-dev.txt`, then `python dev/realphotos.py`,
+`python dev/stress.py --held` and `python dev/reuse_test.py`. On your own photos: `python dev/evaluate.py dataset`.
 
 ## Tests
 

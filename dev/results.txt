@@ -1,4 +1,36 @@
-SIMULATED: drawn marks, computer-made second views. Run on 24 Dec 2026.
+1. REAL PHOTOS (python dev/realphotos.py), 24 Dec 2026
+
+REAL photo pairs, edits made by code. 480 checks on 40 photo pairs (0 had no usable box).
+
+second photo   |         honest        |         drawn         |         pasted        |       pasted_one      
+               | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure 
+2              |    15       0       9 |     0      15       9 |     0      15       9 |     0      15       9 
+3              |    15       0       9 |     0      15       9 |     0      15       9 |     0      15       9 
+4              |    12       0      12 |     0      10      14 |     0      12      12 |     0      12      12 
+5              |     9       1      14 |     0       7      17 |     0       9      15 |     0      10      14 
+6              |     6       0      18 |     0       3      21 |     0       3      21 |     0       6      18 
+ALL            |    57       1      62 |     0      50      70 |     0      54      66 |     0      58      62 
+
+scene          |         honest        |         drawn         |         pasted        |       pasted_one      
+               | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure 
+bark           |    15       0       0 |     0       7       8 |     0      11       4 |     0      15       0 
+bikes          |    15       0       0 |     0      15       0 |     0      15       0 |     0      15       0 
+boat           |     0       0      15 |     0       0      15 |     0       0      15 |     0       0      15 
+graf           |     1       0      14 |     0       1      14 |     0       1      14 |     0       1      14 
+leuven         |     5       1       9 |     0       6       9 |     0       6       9 |     0       6       9 
+trees          |     0       0      15 |     0       0      15 |     0       0      15 |     0       0      15 
+ubc            |    11       0       4 |     0      11       4 |     0      11       4 |     0      11       4 
+wall           |    10       0       5 |     0      10       5 |     0      10       5 |     0      10       5 
+
+why honest pairs were not agreed:
+   41  surroundings differ too much between photos to judge
+   11  the two photos do not overlap enough near the damage
+    6  could not align the photos near the damage
+    4  surroundings do not line up (angle too wide or surface curved)
+    1  surroundings line up but the marks in the box do not: send to a person
+
+
+2. SIMULATED: drawn marks, computer-made second views. Run on 24 Dec 2026.
 
 photo 2 has        | honest: ok wrong unsure | two fakes: caught passed unsure | one-photo fake: caught passed unsure
 plain              |         24    0     0  |             24     0     0   |                  24     0     0
