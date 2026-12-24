@@ -5,11 +5,13 @@ import time
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS claims (
-  id INTEGER PRIMARY KEY, payment_id TEXT NOT NULL, contact TEXT NOT NULL, email TEXT NOT NULL,
+  id INTEGER PRIMARY KEY, payment_id TEXT NOT NULL, contact TEXT NOT NULL, email TEXT NOT NULL,  -- scrambled, see gate.py
+ 
   amount_paise INTEGER NOT NULL, message TEXT NOT NULL, hash_a TEXT NOT NULL, hash_b TEXT NOT NULL,
   two_view TEXT NOT NULL, auto INTEGER NOT NULL, status TEXT NOT NULL, reasons TEXT NOT NULL,
   refund_id TEXT, created REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS refunds (payment_id TEXT PRIMARY KEY, claim_id INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS retakes (payment_id TEXT NOT NULL, at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS events (claim_id INTEGER NOT NULL, at REAL NOT NULL, what TEXT NOT NULL);
 """
 
@@ -38,6 +40,12 @@ class Store:
         claim["created"] = time.time()
         marks = ",".join("?" * len(claim))
         return self.run(f"INSERT INTO claims({','.join(claim)}) VALUES ({marks})", *claim.values()).lastrowid
+
+    def retakes(self, payment_id):
+        return self.run("SELECT COUNT(*) FROM retakes WHERE payment_id=?", payment_id).fetchone()[0]
+
+    def add_retake(self, payment_id):
+        self.run("INSERT INTO retakes VALUES (?,?)", payment_id, time.time())
 
     def hashes(self):
         return [int(h, 16) for row in self.run("SELECT hash_a, hash_b FROM claims").fetchall() for h in row]
@@ -71,12 +79,15 @@ class Store:
         row = self.run("SELECT * FROM claims WHERE id=?", claim_id).fetchone()
         return dict(row) if row else None
 
+    def events(self, claim_id):
+        return [dict(e) for e in self.run("SELECT at, what FROM events WHERE claim_id=? ORDER BY rowid", claim_id)]
+
     def all(self):
         claims = [dict(r) for r in self.run("SELECT * FROM claims ORDER BY id DESC").fetchall()]
         for c in claims:
-            c["events"] = [dict(e) for e in self.run("SELECT at, what FROM events WHERE claim_id=? ORDER BY rowid", c["id"])]
+            c["events"] = self.events(c["id"])
         return claims
 
     def clear(self):
-        for table in ("claims", "refunds", "events"):
+        for table in ("claims", "refunds", "events", "retakes"):
             self.run(f"DELETE FROM {table}")

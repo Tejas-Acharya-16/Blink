@@ -1,4 +1,6 @@
 """One claim, start to finish: photos -> checks -> money rule -> refund or a person."""
+import hashlib
+import hmac
 import logging
 from pathlib import Path
 
@@ -11,6 +13,7 @@ import policy
 log = logging.getLogger("blink")
 LONG_SIDE = 960
 SAME_BITS = 4
+RETAKES = 2  # tries to take a comparable second photo before a person looks
 
 
 def decode(raw):
@@ -40,37 +43,51 @@ def same_picture(a, b):
 
 
 class Gate:
-    def __init__(self, store, payments, reader, photo_dir, limit_rupees=500):
-        self.store, self.payments, self.reader = store, payments, reader
+    def __init__(self, store, payments, reader, photo_dir, limit_rupees=500, secret=b"demo"):
+        self.store, self.payments, self.reader, self.secret = store, payments, reader, secret
         self.limit_paise = limit_rupees * 100
         self.photos = Path(photo_dir)
         self.photos.mkdir(parents=True, exist_ok=True)
 
+    def scramble(self, text):
+        """Phone numbers and emails are kept only as codes: enough to spot a repeat, useless to read."""
+        return hmac.new(self.secret, text.encode(), hashlib.sha256).hexdigest()[:24] if text else ""
+
     def submit(self, payment_id, raw_a, raw_b, box, message=""):
-        """box = x, y, width, height on photo A, each a fraction from 0 to 1."""
+        """box = x, y, width, height on photo A, each a fraction from 0 to 1.
+        Returns the claim, or {"retake": reason} when the photos cannot be compared and a try is left."""
         payment = self.payments.fetch(payment_id)
         a, b = decode(raw_a), decode(raw_b)
         h, w = a.shape[:2]
         px = (int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h))
         if px[2] < 8 or px[3] < 8:
             raise ValueError("the box is too small")
-        result, aligned = blink.check(a, b, px)
+        same = same_picture(a, b)
+        try:
+            result, aligned = blink.check(a, b, px)
+        except cv2.error:
+            log.exception("photo check failed")
+            result, aligned = {"verdict": "CANT_TELL", "why": "the photo check failed"}, None
+        if result["verdict"] == "CANT_TELL" and not same and self.store.retakes(payment_id) < RETAKES:
+            self.store.add_retake(payment_id)
+            return {"retake": "texture" if "texture" in result["why"] else "angle"}
+        contact, email = self.scramble(payment.contact), self.scramble(payment.email)
         reader_holds = self.reader.holds(message, a, b, px)
         ha, hb = dhash(a), dhash(b)
         with self.store.lock:  # two claims cannot both pass the once-per-customer rule
             reasons = policy.decide(
                 payment_refundable=payment.refundable and not self.store.refunded(payment_id),
                 customer_known=bool(payment.contact or payment.email),
-                same_picture=same_picture(a, b),
+                same_picture=same,
                 seen_before=any(near(old, new) for old in self.store.hashes() for new in (ha, hb)),
                 two_view=result["verdict"],
                 amount_paise=payment.amount_paise,
-                had_auto_refund=self.store.had_auto_refund(payment.contact, payment.email),
+                had_auto_refund=self.store.had_auto_refund(contact, email),
                 limit_paise=self.limit_paise,
                 reader_holds=reader_holds)
             pay = not reasons
             claim_id = self.store.add(
-                payment_id=payment_id, contact=payment.contact, email=payment.email,
+                payment_id=payment_id, contact=contact, email=email,
                 amount_paise=payment.amount_paise, message=message, hash_a=f"{ha:016x}", hash_b=f"{hb:016x}",
                 two_view=result["verdict"], auto=int(pay), status="REFUNDING" if pay else "NEEDS_PERSON",
                 reasons="; ".join(reasons))

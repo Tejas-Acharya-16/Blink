@@ -83,22 +83,49 @@ def shoe_box(rng):
     return im
 
 
-def tear(im, rng, c, dark=(38, 34, 32), light=(206, 210, 214)):
-    """A torn slit with loose threads. Returns its outline."""
-    n, L = 13, 190
+def _dim(color, k):
+    return tuple(float(v * k) for v in color)
+
+
+def tear(im, rng, c, hole=(30, 22, 18), thread=(205, 214, 222), n_threads=26):
+    """A frayed rip: dark hole, loose threads across it, short fibres along the edge. Returns its outline."""
+    n, L, up = 26, 230, 4
     xs = np.linspace(-L / 2, L / 2, n)
-    mid = np.cumsum(rng.normal(0, 9, n))
+    mid = cv2.GaussianBlur(np.cumsum(rng.normal(0, 9, n)).astype(np.float32)[None], (0, 0), 1.6)[0]
     mid -= mid.mean()
-    half = 17 * np.sin(np.linspace(0, np.pi, n)) + rng.uniform(1, 5, n)
-    up = np.stack([xs + c[0], mid - half + c[1]], 1)
-    lo = np.stack([xs + c[0], mid + half + c[1]], 1)[::-1]
-    shape = np.concatenate([up, lo]).astype(np.int32)
-    cv2.fillPoly(im, [shape], dark, cv2.LINE_AA)
-    cv2.polylines(im, [shape], True, light, 4, cv2.LINE_AA)
-    for i in range(1, n - 1):
-        x = int(xs[i] + c[0] + rng.integers(-3, 4))
-        cv2.line(im, (x, int(up[i][1])), (x + int(rng.integers(-8, 9)), int(up[i][1] + half[i] * rng.uniform(.8, 1.9))), light, 2, cv2.LINE_AA)
-    return shape.astype(np.float32)
+    half = 30 * np.sin(np.linspace(0, np.pi, n)) ** .7 + rng.uniform(0, 7, n)
+    top = np.stack([xs + c[0], mid - half * rng.uniform(.8, 1.1, n) + c[1]], 1)
+    low = np.stack([xs + c[0], mid + half * rng.uniform(.8, 1.1, n) + c[1]], 1)[::-1]
+    shape = np.concatenate([top, low]).astype(np.float32)
+    x0, y0 = (shape.min(0) - 45).astype(int)
+    x1, y1 = (shape.max(0) + 45).astype(int)
+    big = cv2.resize(im[y0:y1, x0:x1], None, fx=up, fy=up, interpolation=cv2.INTER_CUBIC)
+    P = ((shape - (x0, y0)) * up).astype(np.int32)
+    mask = cv2.fillPoly(np.zeros(big.shape[:2], np.uint8), [P], 255, cv2.LINE_AA)
+    # soft shadow around the hole, then the hole itself, lighter towards its lower edge
+    shade = cv2.GaussianBlur(mask, (0, 0), 9 * up / 2).astype(np.float32)[..., None] / 255
+    big = big * (1 - .45 * shade)
+    depth = cv2.GaussianBlur(np.roll(mask, -7 * up, 0), (0, 0), 5 * up / 2).astype(np.float32)[..., None] / 255
+    m = mask.astype(np.float32)[..., None] / 255
+    big = big * (1 - m) + (np.array(hole, np.float32) * (2.1 - 1.3 * depth)) * m
+    layer = big.copy()
+    for _ in range(n_threads):  # loose threads across the hole
+        i = int(rng.integers(3, n - 3))
+        a, b = P[i] + rng.integers(-6, 7, 2), P[2 * n - 1 - np.clip(i + rng.integers(-3, 4), 0, n - 1)] + rng.integers(-6, 7, 2)
+        bend = (a + b) // 2 + rng.integers(-5 * up, 5 * up + 1, 2)
+        t = np.linspace(0, 1, 14)[:, None]
+        curve = ((1 - t) ** 2 * a + 2 * t * (1 - t) * bend + t ** 2 * b).astype(np.int32)
+        cv2.polylines(layer, [curve], False, _dim(thread, rng.uniform(.68, 1)), int(rng.integers(3, 7)), cv2.LINE_AA)
+    for k in range(len(P)):  # fibres along the edge
+        a, b = P[k], P[(k + 1) % len(P)]
+        for _ in range(9):
+            q = a + (b - a) * rng.uniform()
+            v = rng.normal(0, 1, 2)
+            v = v / (np.linalg.norm(v) + 1e-6) * rng.uniform(3, 12) * up
+            cv2.line(layer, tuple(map(int, q)), tuple(map(int, q + v)), _dim(thread, rng.uniform(.68, 1)), int(rng.integers(2, 5)), cv2.LINE_AA)
+    big = np.clip(big * .12 + layer * .88, 0, 255).astype(np.uint8)
+    im[y0:y1, x0:x1] = cv2.resize(big, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA)
+    return shape
 
 
 def shoot(im, rng, spread=70):
@@ -125,15 +152,22 @@ def main():
     items = []
 
     def save(name, title, pay, message, a, b, pts, expect):
-        (x0, y0), (x1, y1) = pts.min(0) - 22, pts.max(0) + 22
+        (x0, y0), (x1, y1) = pts.min(0) - 26, pts.max(0) + 26
         box = tuple(int(v) for v in (x0, y0, x1 - x0, y1 - y0))
         k = 960 / OUT
         small = [cv2.resize(i, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) for i in (a, b)]
-        got = blink.check(*small, tuple(int(v * k) for v in box))[0]
+        got, aligned = blink.check(*small, tuple(int(v * k) for v in box))
         print(name, got["verdict"], got.get("noise"), got.get("changed"))
+        assert got["verdict"] == expect, got
         for side, im in (("a", a), ("b", b)):
             cv2.imwrite(str(out / f"{name}-{side}.jpg"), im, [cv2.IMWRITE_JPEG_QUALITY, 90])
-        items.append(dict(name=name, title=title, pay=pay, message=message, box=[v / OUT for v in box]))
+        # the two photos lined up and cropped, as the first screen shows them
+        W, H, (cx, cy) = 720, 480, ((x0 + x1) / 2 * k, (y0 + y1) / 2 * k)
+        l, t = int(np.clip(cx - W / 2, 0, 960 - W)), int(np.clip(cy - H / 2, 0, 960 - H))
+        for side, im in (("1", small[0]), ("2", aligned)):
+            cv2.imwrite(str(out / f"{name}-lined-up-{side}.jpg"), im[t:t + H, l:l + W], [cv2.IMWRITE_JPEG_QUALITY, 88])
+        shown = [(box[0] * k - l) / W, (box[1] * k - t) / H, box[2] * k / W, box[3] * k / H]
+        items.append(dict(shown=[round(v, 4) for v in shown], name=name, title=title, pay=pay, message=message, box=[v / OUT for v in box]))
 
     c = (760, 780)
     rng = np.random.default_rng(3)
@@ -145,14 +179,15 @@ def main():
     rng = np.random.default_rng(8)
     im = checked_shirt(rng)
     one, two = im.copy(), im.copy()
-    t = tear(one, rng, c)
-    tear(two, rng, (c[0] + 14, c[1] - 10))
+    fray = dict(hole=(48, 34, 60), thread=(214, 206, 226))
+    t = tear(one, rng, c, **fray)
+    tear(two, rng, (c[0] + 14, c[1] - 10), **fray)
     (a, H), (b, _) = shoot(one, rng), shoot(two, rng)
     save("faked", "Faked in each photo, ₹449", "pay_demo_449_ravi1", "Shirt has a big cut in the front, refund please.", a, b, move(t, H), "INCONSISTENT")
 
     rng = np.random.default_rng(21)
     im = shoe_box(rng)
-    t = tear(im, rng, (760, 920))
+    t = tear(im, rng, (760, 920), hole=(52, 78, 104), thread=(150, 186, 214), n_threads=5)
     a, H = shoot(im, rng)
     pts = move(t, H)
     q = np.float32([[0, 0], [OUT, 0], [OUT, OUT], [0, OUT]])

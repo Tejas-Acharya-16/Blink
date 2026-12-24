@@ -3,7 +3,9 @@ import os
 import re
 from dataclasses import dataclass
 
-import requests
+
+class Unreachable(Exception):
+    """Razorpay did not answer. Nothing may be assumed about the money."""
 
 
 @dataclass
@@ -22,20 +24,25 @@ class Payment:
 
 class DryRun:
     """Demo payment ids look like pay_demo_399_asha1  (rupees, then a customer name)."""
-    mode = "DRY RUN (no money moves)"
+    mode = "Dry run: no money moves"
+    down = False  # the "Razorpay is down" switch on the seller's page
 
     def fetch(self, payment_id):
-        m = re.fullmatch(r"pay_demo_(\d+)_([a-z]+)\d*", payment_id)
+        if self.down:
+            raise Unreachable
+        m = re.fullmatch(r"pay_demo_(\d{1,6})_([a-z]+)\d*", payment_id)
         if not m:
-            raise ValueError("dry run expects pay_demo_{rupees}_{name}")
+            raise ValueError("Demo payment IDs look like pay_demo_399_asha1")
         return Payment(payment_id, int(m[1]) * 100, 0, "captured", m[2], m[2] + "@example.com")
 
     def refund(self, payment, key):
-        return "rfnd_DRYRUN_" + key
+        if self.down:
+            raise Unreachable
+        return "rfnd_DRYRUN_" + payment.id.removeprefix("pay_demo_")
 
 
 class Razorpay:
-    mode = "RAZORPAY TEST MODE"
+    mode = "Razorpay test mode"
     base = "https://api.razorpay.com/v1"
 
     def __init__(self, key_id, secret):
@@ -43,19 +50,25 @@ class Razorpay:
             raise ValueError("only Razorpay TEST keys (rzp_test_...) are allowed here")
         self.auth = (key_id, secret)
 
+    def _call(self, method, path, **kw):
+        import requests  # not needed for the dry run or in the browser demo
+        try:
+            r = requests.request(method, self.base + path, auth=self.auth, timeout=15, **kw)
+            if r.status_code in (400, 404) and method == "GET":
+                raise ValueError("Razorpay does not know this payment ID")
+            r.raise_for_status()
+            return r.json()
+        except requests.RequestException as e:
+            raise Unreachable from e
+
     def fetch(self, payment_id):
-        r = requests.get(f"{self.base}/payments/{payment_id}", auth=self.auth, timeout=15)
-        r.raise_for_status()
-        p = r.json()
+        p = self._call("GET", f"/payments/{payment_id}")
         return Payment(payment_id, p["amount"], p.get("amount_refunded") or 0, p["status"],
                        p.get("contact") or "", (p.get("email") or "").lower())
 
     def refund(self, payment, key):
-        r = requests.post(f"{self.base}/payments/{payment.id}/refund", auth=self.auth, timeout=15,
-                          headers={"X-Refund-Idempotency": key},
-                          json={"amount": payment.amount_paise, "speed": "optimum"})
-        r.raise_for_status()
-        return r.json()["id"]
+        return self._call("POST", f"/payments/{payment.id}/refund", headers={"X-Refund-Idempotency": key},
+                          json={"amount": payment.amount_paise, "speed": "optimum"})["id"]
 
 
 def from_env():

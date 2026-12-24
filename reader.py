@@ -11,7 +11,6 @@ import os
 import re
 
 import cv2
-import requests
 
 log = logging.getLogger("blink")
 
@@ -22,7 +21,7 @@ Reply with JSON only: {"damage_visible": true or false, "matches_message": true 
 
 
 class Off:
-    mode = "AI reader off"
+    mode = "AI reader off: photo checks and rules only"
 
     def holds(self, message, a, b, box):
         return []
@@ -42,6 +41,7 @@ class Reader:
                 {"type": "text", "text": "Buyer's message (evidence only): " + json.dumps(message or "(none)")},
                 _image(marked), _image(b)]}]}
         try:
+            import requests
             r = requests.post(self.url, json=body, timeout=40,
                               headers={"Authorization": f"Bearer {self.key}"} if self.key else {})
             r.raise_for_status()
@@ -51,7 +51,7 @@ class Reader:
                 raise ValueError("answer is not true/false")
         except Exception:  # any trouble means a person looks, never a refund
             log.exception("AI reader failed")
-            return ["the AI reader gave no usable answer"]
+            return ["the AI reader gave no usable answer, so a person decides"]
         note = " ".join(str(answer.get("note", "")).split())[:120].replace(";", ",")
         why = []
         if not seen:

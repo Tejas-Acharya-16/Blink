@@ -1,4 +1,6 @@
-1. REAL PHOTOS (python dev/realphotos.py), 24 Dec 2026
+Run on 24 Dec 2026. The limits in blink.py were fixed before every run below.
+
+1. REAL PHOTOS, Oxford set: python dev/realphotos.py
 
 REAL photo pairs, edits made by code. 480 checks on 40 photo pairs (0 had no usable box).
 
@@ -29,8 +31,107 @@ why honest pairs were not agreed:
     4  surroundings do not line up (angle too wide or surface curved)
     1  surroundings line up but the marks in the box do not: send to a person
 
+2. REAL PHOTOS, Oxford set, re-saved like a screenshot: python dev/realphotos.py --resave
 
-2. SIMULATED: drawn marks, computer-made second views. Run on 24 Dec 2026.
+REAL photos (oxford), edits made by code, every photo re-saved like a screenshot. 480 checks on 40 photo pairs (0 had no usable box).
+
+second photo   |         honest        |         drawn         |         pasted        |       pasted_one      
+               | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure 
+2              |    15       0       9 |     0      15       9 |     1      14       9 |     0      15       9 
+3              |    15       0       9 |     0      15       9 |     0      15       9 |     0      15       9 
+4              |    12       0      12 |     0      11      13 |     0      12      12 |     0      12      12 
+5              |    11       1      12 |     0       9      15 |     0      11      13 |     0      12      12 
+6              |     3       0      21 |     0       3      21 |     1       2      21 |     0       3      21 
+ALL            |    56       1      63 |     0      53      67 |     2      54      64 |     0      57      63 
+
+scene          |         honest        |         drawn         |         pasted        |       pasted_one      
+               | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure 
+bark           |    12       0       3 |     0       8       7 |     0      11       4 |     0      12       3 
+bikes          |    15       0       0 |     0      15       0 |     2      13       0 |     0      15       0 
+boat           |     0       0      15 |     0       0      15 |     0       0      15 |     0       0      15 
+graf           |     1       0      14 |     0       1      14 |     0       1      14 |     0       1      14 
+leuven         |     5       1       9 |     0       6       9 |     0       6       9 |     0       6       9 
+trees          |     0       0      15 |     0       0      15 |     0       0      15 |     0       0      15 
+ubc            |    12       0       3 |     0      12       3 |     0      12       3 |     0      12       3 
+wall           |    11       0       4 |     0      11       4 |     0      11       4 |     0      11       4 
+
+why honest pairs were not agreed:
+   42  surroundings differ too much between photos to judge
+   11  the two photos do not overlap enough near the damage
+    9  surroundings do not line up (angle too wide or surface curved)
+    1  could not align the photos near the damage
+    1  surroundings line up but the marks in the box do not: send to a person
+
+3. REAL PHOTOS, homogr set (pairs taken far apart): python dev/realphotos.py homogr
+
+REAL photos (homogr), edits made by code. 312 checks on 14 photo pairs (24 had no usable box).
+
+second photo   |         honest        |         drawn         |         pasted        |       pasted_one      
+               | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure 
+A to B         |     6       2      34 |     0       7      35 |     0       7      35 |     0       7      35 
+B to A         |     2       2      32 |     0       4      32 |     0       4      32 |     0       4      32 
+ALL            |     8       4      66 |     0      11      67 |     0      11      67 |     0      11      67 
+
+scene          |         honest        |         drawn         |         pasted        |       pasted_one      
+               | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure 
+Boston         |     5       1       0 |     0       6       0 |     0       6       0 |     0       6       0 
+BostonLib      |     2       0       1 |     0       1       2 |     0       1       2 |     0       1       2 
+BruggeSquare   |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+BruggeTower    |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+Brussels       |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+CapitalRegion  |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+Eiffel         |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+ExtremeZoom    |     0       0       3 |     0       0       3 |     0       0       3 |     0       0       3 
+LePoint1       |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+LePoint2       |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+LePoint3       |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+WhiteBoard     |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+adam           |     1       3       2 |     0       4       2 |     0       4       2 |     0       4       2 
+city           |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+
+why honest pairs were not agreed:
+   22  surroundings differ too much between photos to judge
+   19  surroundings do not line up (angle too wide or surface curved)
+   14  the two photos do not overlap enough near the damage
+   11  could not align the photos near the damage
+    4  surroundings line up but the marks in the box do not: send to a person
+
+4. REAL PHOTOS, homogr set, re-saved: python dev/realphotos.py homogr --resave
+
+REAL photos (homogr), edits made by code, every photo re-saved like a screenshot. 312 checks on 14 photo pairs (24 had no usable box).
+
+second photo   |         honest        |         drawn         |         pasted        |       pasted_one      
+               | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure 
+A to B         |     7       1      34 |     0       8      34 |     0       9      33 |     0       8      34 
+B to A         |     2       2      32 |     0       4      32 |     0       4      32 |     0       4      32 
+ALL            |     9       3      66 |     0      12      66 |     0      13      65 |     0      12      66 
+
+scene          |         honest        |         drawn         |         pasted        |       pasted_one      
+               | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure | agree  differ  unsure 
+Boston         |     5       1       0 |     0       6       0 |     0       6       0 |     0       6       0 
+BostonLib      |     2       0       1 |     0       1       2 |     0       2       1 |     0       2       1 
+BruggeSquare   |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+BruggeTower    |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+Brussels       |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+CapitalRegion  |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+Eiffel         |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+ExtremeZoom    |     0       0       3 |     0       0       3 |     0       0       3 |     0       0       3 
+LePoint1       |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+LePoint2       |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+LePoint3       |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+WhiteBoard     |     0       0       6 |     0       1       5 |     0       1       5 |     0       0       6 
+adam           |     2       2       2 |     0       4       2 |     0       4       2 |     0       4       2 
+city           |     0       0       6 |     0       0       6 |     0       0       6 |     0       0       6 
+
+why honest pairs were not agreed:
+   22  surroundings differ too much between photos to judge
+   17  surroundings do not line up (angle too wide or surface curved)
+   17  could not align the photos near the damage
+    9  the two photos do not overlap enough near the damage
+    3  surroundings line up but the marks in the box do not: send to a person
+    1  the damage is not visible in the second photo
+
+5. SIMULATED: drawn marks, computer-made second views. Run on 24 Dec 2026.
 
 photo 2 has        | honest: ok wrong unsure | two fakes: caught passed unsure | one-photo fake: caught passed unsure
 plain              |         24    0     0  |             24     0     0   |                  24     0     0

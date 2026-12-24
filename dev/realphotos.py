@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Blink on REAL photo pairs: the Oxford affine set, 8 scenes, 6 camera photos each, with true alignments.
-Photo 1 is paired with photos 2 to 6, which get steadily harder (angle, zoom, light, blur or JPEG).
+"""Blink on REAL photo pairs with true alignments, downloaded from two public research sets:
+  oxford   8 scenes, photo 1 paired with photos 2 to 6, which get harder (angle, zoom, light, blur or JPEG)
+  homogr   14 scenes, one pair each, tested in both directions (scenes also in oxford are left out)
 
   honest       nothing is edited: the box marks something really there, seen in both real photos
   drawn        a mark is drawn separately in each photo
   pasted       real pixels from elsewhere in the same photo are pasted in, separately in each photo
   pasted_one   the same, but only photo 1 is edited
 The edits are made by code, NOT by an AI photo editor.
+With --resave, every photo is then shrunk, saved as a low-quality JPEG and enlarged, like a screenshot or a forwarded chat photo.
 
-  python dev/realphotos.py        downloads the photos to dataset/oxford (not committed), then runs
+  python dev/realphotos.py [oxford|homogr] [--resave]      photos go to dataset/ (not committed)
 """
 import collections
 import re
@@ -27,16 +29,22 @@ from simtest import crack, draw  # noqa: E402
 BASE = ("https://raw.githubusercontent.com/opencv/opencv_extra/4.x/testdata/cv/"
         "detectors_descriptors_evaluation/images_datasets/")
 SCENES = ["bark", "bikes", "boat", "graf", "leuven", "trees", "ubc", "wall"]
+HOMOGR = "https://raw.githubusercontent.com/danini/magsac/master/data/homography/"
+PAIRS = {"Boston": "jpg", "BostonLib": "png", "BruggeSquare": "jpg", "BruggeTower": "png", "Brussels": "jpg",
+         "CapitalRegion": "jpg", "Eiffel": "png", "ExtremeZoom": "png", "LePoint1": "png", "LePoint2": "png",
+         "LePoint3": "png", "WhiteBoard": "jpg", "adam": "png", "city": "png"}
 KINDS = ["honest", "drawn", "pasted", "pasted_one"]
 BOX, BOXES_PER_PAIR = (150, 90), 3
-CACHE = ROOT / "dataset" / "oxford"
+CACHE = ROOT / "dataset"
+SET = "homogr" if "homogr" in sys.argv else "oxford"
+RESAVE = "--resave" in sys.argv
 
 
-def fetch(scene, name):
-    path = CACHE / scene / name
+def fetch(url, path):
+    path = CACHE / path
     if not path.exists():
         import requests
-        r = requests.get(f"{BASE}{scene}/{name}", timeout=60)
+        r = requests.get(url, timeout=60)
         r.raise_for_status()
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(r.content)
@@ -44,10 +52,24 @@ def fetch(scene, name):
 
 
 def load(scene, k):
-    a, b = (cv2.imread(str(fetch(scene, f"img{i}.png"))) for i in (1, k))
-    text = fetch(scene, f"H1to{k}p.xml").read_text()
-    H = np.array(re.search(r"<data>(.*?)</data>", text, re.S)[1].split(), float).reshape(3, 3)
-    return a, b, H
+    """Photo A, photo B and the true alignment from A to B."""
+    if SET == "homogr":
+        a, b = (cv2.imread(str(fetch(f"{HOMOGR}{scene}{n}.{PAIRS[scene]}", f"homogr/{scene}{n}.{PAIRS[scene]}"))) for n in "AB")
+        H = np.linalg.inv(np.loadtxt(fetch(f"{HOMOGR}{scene}_model.txt", f"homogr/{scene}_model.txt")))  # published B to A
+        if k == "B to A":
+            a, b, H = b, a, np.linalg.inv(H)
+        ka, kb = (min(1.0, blink.LONG_SIDE / max(im.shape[:2])) for im in (a, b))  # shrink as the app does
+        a, b = (cv2.resize(im, None, fx=f, fy=f, interpolation=cv2.INTER_AREA) for im, f in ((a, ka), (b, kb)))
+        return a, b, np.diag([kb, kb, 1]) @ H @ np.diag([1 / ka, 1 / ka, 1])
+    a, b = (cv2.imread(str(fetch(f"{BASE}{scene}/img{i}.png", f"oxford/{scene}/img{i}.png"))) for i in (1, k))
+    text = fetch(f"{BASE}{scene}/H1to{k}p.xml", f"oxford/{scene}/H1to{k}p.xml").read_text()
+    return a, b, np.array(re.search(r"<data>(.*?)</data>", text, re.S)[1].split(), float).reshape(3, 3)
+
+
+def resave(im):
+    small = cv2.resize(im, None, fx=0.7, fy=0.7, interpolation=cv2.INTER_AREA)
+    small = cv2.imdecode(cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 50])[1], cv2.IMREAD_COLOR)
+    return cv2.resize(small, (im.shape[1], im.shape[0]), interpolation=cv2.INTER_LINEAR)
 
 
 def project(pts, H):
@@ -98,10 +120,15 @@ def paste(rng, im, center):
     im[cy - r:cy + r, cx - r:cx + r] = (best * m + here * (1 - m)).astype(np.uint8)
 
 
+def plan():
+    return (list(PAIRS), ["A to B", "B to A"]) if SET == "homogr" else (SCENES, [2, 3, 4, 5, 6])
+
+
 def one(job):
     scene, k, n, kind = job
     a, b, H = load(scene, k)
-    rng = np.random.default_rng([SCENES.index(scene), k, n, 2026])
+    names, views = plan()
+    rng = np.random.default_rng([names.index(scene), views.index(k) + 2, n, 2026])
     box = pick_box(rng, a, b, H)
     if box is None:
         return scene, k, kind, "NO_BOX", None
@@ -115,15 +142,18 @@ def one(job):
         paste(rng, a, c)
         if kind == "pasted":
             paste(rng, b, cb)
+    if RESAVE:
+        a, b = resave(a), resave(b)
     r = blink.check(a, b, box)[0]
     return scene, k, kind, r["verdict"], r["why"]
 
 
 def main():
-    for s in SCENES:
-        for k in range(2, 7):
+    names, views = plan()
+    for s in names:
+        for k in views:
             load(s, k)
-    jobs = [(s, k, n, kind) for s in SCENES for k in range(2, 7) for n in range(BOXES_PER_PAIR) for kind in KINDS]
+    jobs = [(s, k, n, kind) for s in names for k in views for n in range(BOXES_PER_PAIR) for kind in KINDS]
     cv2.setNumThreads(1)
     with Pool() as pool:
         rows = pool.map(one, jobs, 4)
@@ -139,9 +169,11 @@ def main():
                 t = collections.Counter(r[3] for r in rows if r[2] == kind and (v == "ALL" or key(r) == v))
                 line += f"| {t['CONSISTENT']:5d}  {t['INCONSISTENT']:6d}  {t['CANT_TELL']:6d} "
             print(line)
-    print(f"REAL photo pairs, edits made by code. {len(rows)} checks on 40 photo pairs ({skipped} had no usable box).")
-    table("second photo", lambda r: r[1], [2, 3, 4, 5, 6, "ALL"])
-    table("scene", lambda r: r[0], SCENES)
+    pairs = len(names) * (1 if SET == "homogr" else len(views))
+    print(f"REAL photos ({SET}), edits made by code{', every photo re-saved like a screenshot' if RESAVE else ''}. "
+          f"{len(rows)} checks on {pairs} photo pairs ({skipped} had no usable box).")
+    table("second photo", lambda r: r[1], views + ["ALL"])
+    table("scene", lambda r: r[0], names)
     print("\nwhy honest pairs were not agreed:")
     for why, n in collections.Counter(r[4] for r in rows if r[2] == "honest" and r[3] != "CONSISTENT").most_common():
         print(f"  {n:3d}  {why}")

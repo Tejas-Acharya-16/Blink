@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blink: which damage claims to refund now</title>
+<meta name="description" content="Blink tells a small online seller which “it arrived damaged” claims to refund at once and which a person should see.">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="name" href="#">Blink</a>
+  <nav><a href="#claim">Buyer’s page</a><a href="#seller">Seller’s page</a><a href="https://github.com/Tejas-Acharya-16/Blink">Code</a></nav>
+</header>
+
+<main id="home" class="view">
+  <section class="intro">
+    <h1>Refund honest buyers at once. Send doubtful claims to a person.</h1>
+    <div>
+      <p>For small online sellers. A buyer says “it arrived damaged” and takes two photos. Blink lines them up. Real damage stays the same. Damage faked in each photo changes.</p>
+      <p class="buttons"><button id="startTour" class="main">Take the 90-second tour</button> <button data-go="claim">Try a claim</button></p>
+      <p id="engine" class="small" role="status"></p>
+    </div>
+  </section>
+
+  <section class="bench" aria-label="Two claims, as Blink sees them">
+    <figure>
+      <div class="flip" data-sample="honest"></div>
+      <figcaption><b class="paid">Refunded at once</b><span>₹399. Both photos show the same tear.</span></figcaption>
+    </figure>
+    <figure>
+      <div class="flip" data-sample="faked"></div>
+      <figcaption><b class="held">Sent to a person</b><span>₹449. The tear is a different shape in each photo.</span></figcaption>
+    </figure>
+    <p class="small">Blink’s own output on two computer-drawn sample claims. <button id="hold" class="link">Pause the flipping</button></p>
+  </section>
+
+  <section class="rule">
+    <h2>Blink never refuses a buyer, and no AI answer can release money.</h2>
+    <p>Photo checks can be fooled, so they only decide who is paid fast. The loss is capped by plain code: automatic refunds stop at ₹500, once per customer in 30 days. Everything else waits for a person. The whole rule is one short file, <a href="https://github.com/Tejas-Acharya-16/Blink/blob/main/policy.py">policy.py</a>.</p>
+  </section>
+
+  <section>
+    <h2>How a claim moves</h2>
+    <div class="flow">
+      <div class="eyes"><h3>Looks at the photos</h3><p>This part can be fooled.</p>
+        <ul><li>Do the two photos agree?</li><li>Was a photo used before?</li><li>Optional AI reader: is the damage there?</li></ul></div>
+      <p class="arrow">can only add a reason to wait</p>
+      <div class="code"><h3>Decides about money</h3><p>Plain code, no AI.</p>
+        <ul><li>₹500 or less</li><li>First automatic refund in 30 days</li><li>Never refunded before</li></ul></div>
+      <p class="arrow">all clear?</p>
+      <div class="ends"><div><h3>Refund at once</h3><p>Through Razorpay.</p></div><div class="human"><h3>A person approves or rejects</h3><p>They see both photos lined up.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Does it work?</h2>
+    <p>Measured on real camera photos from two public research sets. The edits were made by code, not by an AI photo editor. The limits were fixed before these tests.</p>
+    <div class="scroll" id="results"></div>
+  </section>
+
+  <section class="split">
+    <div><h2>What it keeps</h2><p id="privacy"></p></div>
+    <div><h2>When something breaks</h2><p>If Razorpay does not answer, nothing is marked as paid and a retry can never pay twice. If the photo check or the AI reader fails, a person decides. You can switch Razorpay off on the <a href="#seller">seller’s page</a> and see.</p></div>
+  </section>
+</main>
+
+<main id="claim" class="view" hidden>
+  <div class="demo" id="samples" hidden><span>Sample claims:</span></div>
+  <div class="head"><h1 data-t="title"></h1>
+    <div class="langs" role="group" aria-label="Language"><button data-lang="en">English</button><button data-lang="hi" lang="hi">हिन्दी</button><button data-lang="kn" lang="kn">ಕನ್ನಡ</button></div></div>
+  <div class="two">
+    <label><span data-t="pay"></span><input id="pay" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+    <label><span data-t="message"></span><input id="message" maxlength="500"></label>
+  </div>
+  <div class="two photos">
+    <section><h2 data-t="one"></h2><p id="hint1"></p>
+      <div class="frame" id="frame1"><video id="cam" autoplay playsinline muted hidden></video><canvas id="c1" hidden></canvas></div>
+      <p class="buttons"><button id="open" class="main" data-t="open"></button><button id="take1" class="main" data-t="take1" hidden></button><label id="pick1" class="file" hidden>Use a saved photo<input id="file1" type="file" accept="image/*"></label></p></section>
+    <section id="second" hidden><h2 data-t="two"></h2><p id="hint2"></p>
+      <div class="frame" id="frame2"><canvas id="ghost" hidden></canvas><canvas id="c2" hidden></canvas></div>
+      <p class="buttons"><button id="take2" class="main" data-t="take2" hidden></button><label id="pick2" class="file" hidden>Use a saved photo<input id="file2" type="file" accept="image/*"></label></p></section>
+  </div>
+  <p class="buttons"><button id="send" class="main" data-t="send" disabled></button><button id="again" data-t="again" hidden></button></p>
+  <p id="answer" class="answer" role="status"></p>
+</main>
+
+<main id="seller" class="view" hidden>
+  <div class="head"><h1>Damage claims</h1><p class="small" id="modes"></p></div>
+  <form id="login" hidden><label>Seller key<input id="key" type="password" autocomplete="off"></label><button class="main">Open claims</button></form>
+  <div id="desk">
+    <form id="ask" class="ask"><label>Ask a buyer for photos<input id="askPay" placeholder="Payment ID, for example pay_demo_399_asha1" autocomplete="off" spellcheck="false"></label><button>Make a private link</button>
+      <div id="link" hidden></div></form>
+    <div class="demo" id="demoTools" hidden><label class="switch"><input type="checkbox" id="outage"> Pretend Razorpay is down</label><button id="reset" class="link">Clear all claims</button></div>
+    <p id="msg" role="status"></p>
+    <div id="list"></div>
+  </div>
+</main>
+
+<aside id="tour" hidden aria-live="polite">
+  <p class="small" id="tourCount"></p><h2 id="tourTitle"></h2><p id="tourText"></p>
+  <p class="buttons"><button id="tourNext" class="main"></button><button id="tourEnd">Leave the tour</button></p>
+</aside>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

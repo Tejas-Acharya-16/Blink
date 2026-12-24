@@ -1,0 +1,41 @@
+{
+ "rows": [
+  {
+   "test": "40 photo pairs. The second photo gets harder each time",
+   "edits": [
+    0,
+    360
+   ],
+   "honest": [
+    57,
+    120
+   ]
+  },
+  {
+   "test": "The same photos, all re-saved like a screenshot",
+   "edits": [
+    2,
+    360
+   ],
+   "honest": [
+    56,
+    120
+   ]
+  },
+  {
+   "test": "14 pairs taken far apart: skylines, a tower, a magazine seen edge-on",
+   "edits": [
+    0,
+    234
+   ],
+   "honest": [
+    8,
+    78
+   ]
+  }
+ ],
+ "notes": [
+  "The other honest pairs are not refused. The buyer is asked to retake photo 2, and then a person looks.",
+  "Known gap: one marked photo, tilted and sent as both, passes this check every time (24 of 24, simulated). The ₹500 limit and the once-per-customer rule are there for that."
+ ]
+}

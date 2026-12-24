@@ -8,8 +8,6 @@ import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-import requests
-
 import app as web
 import payments
 import reader
@@ -24,20 +22,15 @@ def shots(name):
 
 class FakeRazorpay(payments.DryRun):
     """Dry run whose failures we control, and which counts payouts."""
-    mode = "fake"
-    fail_fetch = fail_refund = False
+    fail_refund = False
     paid = 0
-
-    def fetch(self, payment_id):
-        if self.fail_fetch:
-            raise requests.ConnectionError("down")
-        return super().fetch(payment_id)
 
     def refund(self, payment, key):
         if self.fail_refund:
-            raise requests.Timeout("slow")
+            raise payments.Unreachable
+        refund_id = super().refund(payment, key)
         self.paid += 1
-        return "rfnd_" + key
+        return refund_id
 
 
 class Claims(unittest.TestCase):
@@ -51,13 +44,13 @@ class Claims(unittest.TestCase):
         self.http = self.app.test_client()
 
     def tearDown(self):
-        self.app.extensions["store"].close()
+        self.app.extensions["api"].store.close()
         self.dir.cleanup()
 
-    def send(self, pay, name="honest", message="torn", b=None):
+    def send(self, pay, name="honest", message="torn", b=None, token=""):
         a, second, box = shots(name)
         r = self.http.post("/api/claims", content_type="multipart/form-data", data={
-            "paymentId": pay, "message": message, "photoA": (io.BytesIO(a), "a.jpg"),
+            "paymentId": pay, "message": message, "token": token, "photoA": (io.BytesIO(a), "a.jpg"),
             "photoB": (io.BytesIO(b or second), "b.jpg"), **dict(zip("xywh", map(str, box)))})
         return r.get_json(), r.status_code
 
@@ -76,7 +69,7 @@ class Claims(unittest.TestCase):
     def test_separately_faked_damage_goes_to_a_person_and_buyer_is_not_told_why(self):
         r, _ = self.send("pay_demo_399_ravi1", "faked")
         self.assertFalse(r["refunded"])
-        self.assertEqual({"id", "refunded", "message"}, set(r))
+        self.assertEqual({"id", "refunded"}, set(r))
         self.assertIn("disagree", self.claim(r["id"])["reasons"])
 
     def test_same_file_twice_goes_to_a_person(self):
@@ -100,6 +93,21 @@ class Claims(unittest.TestCase):
         self.assertFalse(large["refunded"])  # the money rule does
         self.assertIn("above the auto-refund limit", self.claim(large["id"])["reasons"])
 
+    # helping honest buyers
+    def test_photos_that_cannot_be_compared_get_two_retakes_then_a_person(self):
+        other = shots("faked")[1]  # a photo of something else
+        for _ in range(2):
+            r, _status = self.send("pay_demo_399_asha1", b=other)
+            self.assertEqual({"retake"}, set(r))
+        self.assertEqual([], self.http.get("/api/claims", headers=KEY).get_json())
+        r, _ = self.send("pay_demo_399_asha1", b=other)
+        self.assertIn("could not be compared", self.claim(r["id"])["reasons"])
+
+    def test_a_good_retake_is_paid_at_once(self):
+        self.send("pay_demo_399_asha1", b=shots("faked")[1])
+        r, _ = self.send("pay_demo_399_asha1")
+        self.assertTrue(r["refunded"])
+
     # paying exactly once, whatever fails
     def test_person_approves_once_and_the_payment_is_never_paid_twice(self):
         r, _ = self.send("pay_demo_1999_kiran1")
@@ -112,11 +120,17 @@ class Claims(unittest.TestCase):
 
     def test_razorpay_down_while_approving_changes_nothing(self):
         r, _ = self.send("pay_demo_1999_kiran1")
-        self.razorpay.fail_fetch = True
+        self.razorpay.down = True
         self.assertEqual(502, self.decide(r["id"]))
         self.assertEqual("NEEDS_PERSON", self.claim(r["id"])["status"])
-        self.razorpay.fail_fetch = False
+        self.razorpay.down = False
         self.assertEqual(200, self.decide(r["id"]))
+
+    def test_unclear_decision_is_refused_not_guessed(self):
+        r, _ = self.send("pay_demo_1999_kiran1")
+        for unclear in ("", "True", "yes"):
+            self.assertEqual(400, self.decide(r["id"], unclear))
+        self.assertEqual("NEEDS_PERSON", self.claim(r["id"])["status"])
 
     def test_unconfirmed_refund_can_be_retried_by_a_person(self):
         self.razorpay.fail_refund = True
@@ -128,17 +142,40 @@ class Claims(unittest.TestCase):
 
     def test_restart_during_a_refund_hands_it_to_a_person(self):
         r, _ = self.send("pay_demo_1999_kiran1")
-        store = self.app.extensions["store"]
+        store = self.app.extensions["api"].store
         store.move(r["id"], "NEEDS_PERSON", "REFUNDING")
         store.close()
         self.start()
         self.assertEqual("REFUND_FAILED", self.claim(r["id"])["status"])
 
+    # privacy and the private link
+    def test_phone_and_email_are_never_stored_readable(self):
+        self.send("pay_demo_399_asha1")
+        row = self.app.extensions["api"].store.get(1)
+        self.assertNotIn("asha", row["contact"] + row["email"])
+        self.assertNotIn(b"asha@example.com", Path(self.dir.name, "blink.db").read_bytes())
+
+    def test_real_payments_need_the_shops_private_link(self):
+        r = self.http.post("/api/links", data={"paymentId": "pay_demo_399_asha1"}, headers=KEY).get_json()
+        good = dict(p.split("=") for p in r["query"].split("&"))["t"]
+        self.app.extensions["api"].dry = False
+        self.assertEqual(403, self.send("pay_demo_399_asha1")[1])
+        self.assertEqual(403, self.send("pay_demo_399_ravi1", token=good)[1])
+        self.assertTrue(self.send("pay_demo_399_asha1", token=good)[0]["refunded"])
+
+    def test_claim_record_holds_the_photos_and_escapes_the_message(self):
+        r, _ = self.send("pay_demo_1999_kiran1", message="<script>alert(1)</script>")
+        page = self.http.get(f"/api/claims/{r['id']}/record", headers=KEY).get_data(as_text=True)
+        self.assertEqual(2, page.count("data:image/jpeg;base64,"))
+        self.assertNotIn("<script>", page)
+
     # doors
     def test_review_needs_the_key(self):
         self.assertEqual(401, self.http.get("/api/claims").status_code)
         self.assertEqual(401, self.http.post("/api/claims/1/decision?approve=true").status_code)
-        self.assertEqual(401, self.http.post("/api/reset").status_code)
+        for path in ("reset", "links", "outage?on=true"):
+            self.assertEqual(401, self.http.post("/api/" + path).status_code)
+        self.assertEqual(401, self.http.get("/api/claims/1/record").status_code)
 
     def test_bad_input_is_a_clear_error(self):
         self.assertEqual(400, self.send("../etc")[1])
@@ -165,7 +202,7 @@ class Claims(unittest.TestCase):
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         os.environ["NO_PROXY"] = "127.0.0.1"
-        self.app.extensions["store"].close()
+        self.app.extensions["api"].store.close()
         self.start(reader.Reader(f"http://127.0.0.1:{server.server_port}", "stub", ""))
 
     def test_ai_can_hold_a_claim(self):

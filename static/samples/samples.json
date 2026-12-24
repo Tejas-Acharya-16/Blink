@@ -1,38 +1,56 @@
 [
  {
+  "shown": [
+   0.3045,
+   0.3688,
+   0.392,
+   0.262
+  ],
   "name": "honest",
   "title": "Honest, ₹399",
   "pay": "pay_demo_399_asha1",
   "message": "The back pocket was torn when I opened the packet.",
   "box": [
-   0.403,
-   0.47,
-   0.237,
-   0.107
+   0.394,
+   0.449,
+   0.294,
+   0.131
   ]
  },
  {
+  "shown": [
+   0.3171,
+   0.3702,
+   0.364,
+   0.262
+  ],
   "name": "faked",
   "title": "Faked in each photo, ₹449",
   "pay": "pay_demo_449_ravi1",
   "message": "Shirt has a big cut in the front, refund please.",
   "box": [
-   0.37,
-   0.491,
-   0.239,
-   0.106
+   0.393,
+   0.507,
+   0.273,
+   0.131
   ]
  },
  {
+  "shown": [
+   0.3226,
+   0.3504,
+   0.3533,
+   0.298
+  ],
   "name": "copied",
   "title": "One photo reused, ₹4,999",
   "pay": "pay_demo_4999_karan1",
   "message": "Box and shoes damaged.",
   "box": [
-   0.361,
-   0.608,
-   0.225,
-   0.136
+   0.368,
+   0.57,
+   0.265,
+   0.149
   ]
  }
 ]

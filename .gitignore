@@ -4,3 +4,4 @@ dataset/
 __pycache__/
 .env
 blink.gif
+public/
