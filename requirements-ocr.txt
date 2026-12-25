@@ -1,0 +1,5 @@
+# On-device OCR, only for reading a BRAND-NEW letter image. Not needed for the
+# bundled demo (it uses saved readings) and not needed to deploy. run.bat installs
+# it for full local use; if it fails to install, the demo still runs fine.
+rapidocr>=3.10,<4
+onnxruntime>=1.20

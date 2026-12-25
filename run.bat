@@ -16,6 +16,9 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+echo Installing the optional on-device reader (only needed to read a brand-new letter image)...
+.venv\Scripts\python -m pip install -q --disable-pip-version-check -r requirements-ocr.txt
+if errorlevel 1 echo (Optional reader not installed - that is fine, the demo runs on the saved letters.)
 set GAWAH_OPEN=1
 .venv\Scripts\python app.py
 pause
