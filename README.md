@@ -28,20 +28,21 @@ Press **Read the letters**, **Sort the case**, then **Try to fool it**.
 
 ## Results
 
-300 test cases, 11,354 shops, 943 of them dishonest. The cases sit on top of 100,000 real online orders, so order times, amounts, late parcels, cancellations and tiny new shops are real. The scams and the dishonest shops are made up.
+300 test cases, 11,274 shops, 863 of them dishonest. The cases sit on top of 100,000 real online orders, so order times, amounts, late parcels, cancellations and tiny new shops are real. The scams and the dishonest shops are made up.
 
 | Who counts as proven? | Dishonest shops marked proven | Honest shops proven at once | Honest shops under "check first" |
 | --- | --- | --- | --- |
-| Any shop with a bill | 824 of 943 (87.4%) | 100% | 0 |
-| Each shop sends its own pack, nobody asks the courier | 705 of 943 (74.8%) | 68.4% | 0 |
-| Gawah, one shop at a time | 187 of 943 (19.8%) | 52.3% | 22 of 10,411 |
-| **Gawah, whole case** | **157 of 943 (16.6%)** | **49.4%** | **22 of 10,411 (0.2%)** |
+| Any shop with a bill | 751 of 863 (87.0%) | 100% | 0 |
+| Each shop sends its own pack, nobody asks the courier | 554 of 863 (64.2%) | 57.8% | 0 |
+| Gawah, one shop at a time | 116 of 863 (13.4%) | 56.3% | 18 of 10,411 |
+| **Gawah, whole case** | **86 of 863 (10.0%)** | **53.3%** | **18 of 10,411 (0.2%)** |
 
-- **Almost all of what gets through is one kind of cheat:** 156 of 158 patient fraudsters with real parcels and a month of fake buyers, against 1 of 785 for the other five kinds.
-- **The cost:** fewer honest shops are proven at once. Another 22% had not sent the goods yet, and 29% get one question.
-- **Doors:** it found 305 of 311 addresses that three or more shops had sent goods to. Exact text matching found 27. 28 of 333 leads were wrong, for example a hostel.
+- **Almost all of what gets through is the patient kind:** 85 of 89 fake shops that send real parcels, and 1 of 97 fake counter shops, both after a month of padded buyers — against 0 of the other 677 dishonest shops across five kinds.
+- **Counter sales (petrol pumps, kirana, restaurants):** a shop with no parcel is settled by the gateway's own card-present terminal log, not by a courier. This is why honest shops proven at once went *up* after it was added, not down.
+- **The cost:** fewer honest shops are proven at once. Another 19% had not sent the goods yet, and 28% get one question.
+- **Doors:** it found 306 of 311 addresses that three or more shops had sent goods to. Exact text matching found 27. 19 of 325 leads were wrong, for example a hostel.
 - **Reading:** 262 of 285 payments on 90 sample letters were read and confirmed, 6 went to a person, 17 were missed (16 on Hindi letters), and none was matched to the wrong payment.
-- **For the officer:** about 13 rows to look at in a case, in place of 38 letters. The size of a case is my assumption, not a finding.
+- **For the officer:** about 12 rows to look at in a case, in place of 38 letters. The size of a case is my assumption, not a finding.
 
 Reproduce: `dev/evaluate.py 150 --final`, `dev/evaluate_letters.py 90 --save`, `dev/sensitivity.py`. Every earlier test run, including the ones that made me change the code, is in `dev/earlier_tests.txt`.
 
@@ -57,7 +58,7 @@ Why it fits the rules: the Home Ministry's [2026 procedure](https://cdnbbsr.s3wa
 
 ## What it cannot do
 
-Read [BREAKS.md](BREAKS.md). In short: a patient fraudster gets through, a shared address is a lead and not proof, no police officer or shop owner has used it yet, and counter sales with no parcel are not covered.
+Read [BREAKS.md](BREAKS.md). In short: a patient fraudster gets through, a fake counter shop that runs real card-present sales can still slip, a shared address is a lead and not proof, and no police officer or shop owner has used it yet.
 
 ## Credits
 

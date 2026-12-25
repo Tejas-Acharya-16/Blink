@@ -56,6 +56,23 @@ def check_payment(p, gw, now):
         if r["to"] == p["payer"]:
             return "RETURNED", [Check("Refund", OK, "The money already went back to the payer", "Gateway")], ""
         out.append(Check("Refund", CONFLICT, "The refund went to someone who did not pay", "Gateway"))
+    pos = p.get("pos")
+    if pos:
+        # A counter sale (petrol pump, kirana, restaurant): goods are handed over at the counter,
+        # so there is no parcel to trace. The gateway's own terminal log is the witness: a chip or
+        # tap at the shop's POS terminal shows a person was physically there. The shop does not
+        # control that log, so it proves the sale the way a courier does for a posted order.
+        entry = pos.get("entry")
+        if o and o["amount"] != p["amount"]:
+            return CHECK, out + [Check("Counter", CONFLICT, "The counter bill is for a different amount than the payment", "Shop")], ""
+        if entry == "online":
+            return CHECK, out + [Check("Counter", CONFLICT, "Billed as a counter sale, but the gateway logged it as an online, card-not-present payment", "Gateway")], ""
+        if not pos.get("terminal"):
+            return ASK, out + [Check("Counter", MISSING, "No POS terminal is recorded for this counter sale", "Shop")], \
+                "Send the POS terminal slip (terminal ID and time) for this payment."
+        word = {"chip": "a chip", "tap": "a tap", "swipe": "a swipe"}.get(entry, "a card-present")
+        out.append(Check("Counter", OK, f"The gateway's terminal log shows {word} payment at this shop's own POS terminal, so the buyer was at the counter in person", "Gateway"))
+        return "SOLD", out, ""
     if not o:
         return ASK, out + [Check("Order", MISSING, "No order is linked to this payment", "Gateway")], \
             "What did you sell for this payment? Send the bill."
@@ -158,7 +175,7 @@ def sort_case(rrns, gw, now, whole_case=True):
         if outcomes != {"RETURNED"}:
             checks.append(check_trade(s, pays, gw, min(p["time"] for p in pays)))
         checks += links.get(s, [])
-        states = {c.state for c in checks if not (c.state == MISSING and c.name == "Parcel" and outcomes <= {STOP, "SENT", "RETURNED"})}
+        states = {c.state for c in checks if not (c.state == MISSING and c.name == "Parcel" and outcomes <= {STOP, "SENT", "SOLD", "RETURNED"})}
         if CONFLICT in states:
             g = CHECK
         elif STOP in outcomes and ASK not in outcomes:

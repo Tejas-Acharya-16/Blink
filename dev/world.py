@@ -158,13 +158,23 @@ class Case:
         self.rrns = list(self.pay)
         r.shuffle(self.rrns)
 
+    def counter(self, sid):
+        """A shop that sells over the counter (petrol pump, kirana, restaurant): card-present, no parcel."""
+        return seeded("counter", sid).random() < 0.18
+
     # what an honest shop's records look like on the day the notice arrives
     def honest_side(self, p):
         r, o = self.r, p["order"]
-        awb = p.get("real_awb")
-        sent = p["left"] and p["left"] <= self.now
         if p["status"] == "canceled":
             p["refund"] = {"to": p["payer"]}
+        if self.counter(p["shop"]) and p.get("drop") is None:
+            # a counter sale: card-present at the shop's own terminal, no parcel, no delivery address
+            p["pos"] = {"terminal": f"TID{seeded('term', p['shop']).getrandbits(28)}", "entry": r.choice(["chip", "chip", "tap", "tap", "swipe"])}
+            p["order"] = {"id": o["id"], "created": o["created"], "amount": o["amount"], "open": False}
+            self.put(p)
+            return
+        awb = p.get("real_awb")
+        sent = p["left"] and p["left"] <= self.now
         o["open"] = not sent and p["status"] not in ("canceled", "unavailable")
         if sent:
             c = dict(self.base.awb[awb], pin=o["pin"])
@@ -210,7 +220,17 @@ class Case:
                 pin = f"5{r.randint(10000, 99999)}"
                 p = {"rrn": rrn, "shop": sid, "amount": amt, "time": t, "payer": f"mule{r.getrandbits(24)}", "truth": kind,
                      "order": {"id": rrn, "created": t - r.randint(20, 400), "amount": amt, "pin": pin, "address": write(r, address(r)), "name": person(r), "open": False}}
-                if kind == "lazy" and r.random() < .7:
+                if kind == "pump":
+                    # a fake counter merchant: scam money rung up as "counter sales" with no real fuel or goods
+                    p["order"] = {"id": rrn, "created": t - r.randint(20, 400), "amount": amt, "open": False}
+                    sub = r.random()
+                    if sub < .55:
+                        p["pos"] = {"terminal": f"TID{r.getrandbits(28)}", "entry": "online"}   # the gateway logged it as card-not-present
+                    elif sub < .78:
+                        p["pos"] = {"terminal": None, "entry": "chip"}                            # no terminal on the gateway's record
+                    else:
+                        p["pos"] = {"terminal": f"TID{r.getrandbits(28)}", "entry": r.choice(["chip", "tap"])}  # looks real; only the money tells
+                elif kind == "lazy" and r.random() < .7:
                     p["order"] = None
                 elif kind == "forger":
                     p["awb"] = f"PX{r.randint(10**9, 10**10 - 1)}"

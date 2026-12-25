@@ -55,6 +55,33 @@ def test_one_broken_thing(change, want):
     assert result(d)["A"].group == want
 
 
+def counter(entry="chip", terminal="TID1", **order_change):
+    """A counter sale: card-present at the shop's own terminal, no parcel, no courier."""
+    d, p = world()
+    p.pop("awb")
+    d["couriers"].clear()
+    p["pos"] = {"terminal": terminal, "entry": entry}
+    if order_change:
+        p["order"].update(**order_change)
+    return d
+
+
+def test_counter_sale_card_present_is_a_witness():
+    assert result(counter())["A"].group == E.WITNESS
+
+
+@pytest.mark.parametrize("entry,terminal,order_change,want", [
+    ("chip", "TID1", {}, E.WITNESS),
+    ("tap", "TID1", {}, E.WITNESS),
+    ("swipe", "TID1", {}, E.WITNESS),
+    ("online", "TID1", {}, E.CHECK),            # the gateway logged it as card-not-present
+    ("chip", None, {}, E.ASK),                  # no terminal on the gateway's record
+    ("chip", "TID1", {"amount": 499}, E.CHECK),  # the counter bill is for a different amount
+])
+def test_counter_sale(entry, terminal, order_change, want):
+    assert result(counter(entry, terminal, **order_change))["A"].group == want
+
+
 def two_shops(**extra):
     d, p = world()
     q = json.loads(json.dumps(p))

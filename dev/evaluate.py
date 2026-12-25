@@ -93,7 +93,9 @@ def lead_score(cases):
             right += any(len(set(l["rrns"]) & set(d["rrns"])) >= .5 * len(l["rrns"]) for d in c.drops)
         found += sum(any(len(set(l["rrns"]) & set(d["rrns"])) >= E.LEAD_SHOPS for l in L) for d in real)
         for d in real:
-            t = [c.payment(r)["order"]["address"] for r in d["rrns"]]
+            t = [c.payment(r)["order"]["address"] for r in d["rrns"] if c.payment(r)["order"] and c.payment(r)["order"].get("address")]
+            if not t:
+                continue
             exact += max(t.count(x) for x in t) >= E.LEAD_SHOPS
     return {"doors": drops, "found": found, "leads_shown": said, "leads_right": right, "found_by_exact_text": exact}
 
@@ -111,7 +113,7 @@ def main():
     if "--test" in sys.argv:
         sets["test"] = (new, KNOWN + ["careful"], range(10000, 10000 + 2 * n))
     if "--final" in sys.argv:
-        sets["final test"] = (new, KNOWN + ["careful", "neighbour"], range(40000, 40000 + 2 * n))
+        sets["final test"] = (new, KNOWN + ["careful", "neighbour", "pump"], range(40000, 40000 + 2 * n))
     for tag, (pool, kinds, seeds) in sets.items():
         cases = [world.Case(gw, pool, s, kinds) for s in seeds]
         r = run(cases)

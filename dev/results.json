@@ -5,12 +5,12 @@
    "A bill is enough": {
     "shops": {
      "honest": 4969,
-     "bad": 462
+     "bad": 454
     },
     "groups": {
      "WITNESS": {
       "honest": 4969,
-      "bad": 380
+      "bad": 359
      },
      "STOP": {
       "honest": 0,
@@ -18,7 +18,7 @@
      },
      "ASK": {
       "honest": 0,
-      "bad": 82
+      "bad": 95
      },
      "CHECK": {
       "honest": 0,
@@ -26,10 +26,10 @@
      }
     },
     "bad_cleared": [
-     380,
-     462,
-     0.7850522874238658,
-     0.854650135030462
+     359,
+     454,
+     0.7509687887271052,
+     0.8256498496840834
     ],
     "honest_cleared": [
      4969,
@@ -41,47 +41,47 @@
      0,
      4969
     ],
-    "precision": 0.9289586838661432,
+    "precision": 0.9326201201201201,
     "money": {
      "honest": 13707806,
-     "bad": 23611752
+     "bad": 22305541
     },
     "bad_cleared_by_kind": {
-     "borrower": [
-      91,
-      91
+     "forger": [
+      102,
+      102
      ],
      "lazy": [
-      10,
-      92
+      11,
+      106
+     ],
+     "borrower": [
+      90,
+      90
      ],
      "ring": [
-      174,
-      174
-     ],
-     "forger": [
-      105,
-      105
+      156,
+      156
      ]
     }
    },
    "Each shop sends its own pack": {
     "shops": {
      "honest": 4969,
-     "bad": 462
+     "bad": 454
     },
     "groups": {
      "WITNESS": {
-      "honest": 3193,
-      "bad": 274
+      "honest": 2720,
+      "bad": 259
      },
      "STOP": {
       "honest": 0,
       "bad": 0
      },
      "ASK": {
-      "honest": 1776,
-      "bad": 188
+      "honest": 2249,
+      "bad": 195
      },
      "CHECK": {
       "honest": 0,
@@ -89,142 +89,142 @@
      }
     },
     "bad_cleared": [
-     274,
-     462,
-     0.5476877115192085,
-     0.6369243969743223
+     259,
+     454,
+     0.5245463605692614,
+     0.6152399760152691
     ],
     "honest_cleared": [
-     3193,
+     2720,
      4969,
-     0.6291533717668177,
-     0.6557943732005667
+     0.5335226657782015,
+     0.5611917928524535
     ],
     "honest_accused": [
      0,
      4969
     ],
-    "precision": 0.9209691375829248,
+    "precision": 0.9130580731789191,
     "money": {
-     "honest": 8187491,
-     "bad": 16549588
+     "honest": 7042045,
+     "bad": 15908243
     },
     "bad_cleared_by_kind": {
-     "borrower": [
-      91,
-      91
+     "forger": [
+      17,
+      102
      ],
      "lazy": [
       0,
-      92
+      106
+     ],
+     "borrower": [
+      90,
+      90
      ],
      "ring": [
-      169,
-      174
-     ],
-     "forger": [
-      14,
-      105
+      152,
+      156
      ]
     }
    },
    "Gawah, one shop at a time": {
     "shops": {
      "honest": 4969,
-     "bad": 462
+     "bad": 454
     },
     "groups": {
      "WITNESS": {
-      "honest": 2419,
-      "bad": 25
+      "honest": 2596,
+      "bad": 17
      },
      "STOP": {
-      "honest": 1251,
-      "bad": 2
+      "honest": 1096,
+      "bad": 1
      },
      "ASK": {
-      "honest": 1298,
-      "bad": 106
+      "honest": 1276,
+      "bad": 128
      },
      "CHECK": {
       "honest": 1,
-      "bad": 329
+      "bad": 308
      }
     },
     "bad_cleared": [
-     25,
-     462,
-     0.036918165584859094,
-     0.07866103558566752
+     17,
+     454,
+     0.02350792309245939,
+     0.0591442430715589
     ],
     "honest_cleared": [
-     2419,
+     2596,
      4969,
-     0.47293619638953166,
-     0.5007207163904772
+     0.5085386924048766,
+     0.5363048835497648
     ],
     "honest_accused": [
      1,
      4969
     ],
-    "precision": 0.9897708674304418,
+    "precision": 0.9934940681209338,
     "money": {
-     "honest": 5862137,
-     "bad": 885545
+     "honest": 6393583,
+     "bad": 628968
     },
     "bad_cleared_by_kind": {
-     "borrower": [
+     "forger": [
       0,
-      91
+      102
      ],
      "lazy": [
       0,
-      92
+      106
+     ],
+     "borrower": [
+      0,
+      90
      ],
      "ring": [
-      25,
-      174
-     ],
-     "forger": [
-      0,
-      105
+      17,
+      156
      ]
     }
    },
    "Gawah, whole case": {
     "shops": {
      "honest": 4969,
-     "bad": 462
+     "bad": 454
     },
     "groups": {
      "WITNESS": {
-      "honest": 2298,
+      "honest": 2459,
       "bad": 0
      },
      "STOP": {
-      "honest": 1251,
+      "honest": 1096,
       "bad": 0
      },
      "ASK": {
-      "honest": 1419,
-      "bad": 46
+      "honest": 1413,
+      "bad": 63
      },
      "CHECK": {
       "honest": 1,
-      "bad": 416
+      "bad": 391
      }
     },
     "bad_cleared": [
      0,
-     462,
+     454,
      0.0,
-     0.008246579953357536
+     0.008390674853486445
     ],
     "honest_cleared": [
-     2298,
+     2459,
      4969,
-     0.4486383840292761,
-     0.4763541996878486
+     0.48097579200730695,
+     0.5087685022810935
     ],
     "honest_accused": [
      1,
@@ -232,25 +232,25 @@
     ],
     "precision": 1.0,
     "money": {
-     "honest": 5605391,
+     "honest": 6114173,
      "bad": 0
     },
     "bad_cleared_by_kind": {
-     "borrower": [
+     "forger": [
       0,
-      91
+      102
      ],
      "lazy": [
       0,
-      92
+      106
+     ],
+     "borrower": [
+      0,
+      90
      ],
      "ring": [
       0,
-      174
-     ],
-     "forger": [
-      0,
-      105
+      156
      ]
     }
    }
@@ -258,14 +258,14 @@
   "leads": {
    "doors": 144,
    "found": 140,
-   "leads_shown": 148,
+   "leads_shown": 146,
    "leads_right": 143,
    "found_by_exact_text": 5
   },
-  "stoppable_rupees": 3910495,
-  "disputed_rupees": 43056591,
-  "shops_per_case": 36.20666666666666,
-  "rows_to_look_at": 12.546666666666667
+  "stoppable_rupees": 3564031,
+  "disputed_rupees": 42200447,
+  "shops_per_case": 36.153333333333336,
+  "rows_to_look_at": 12.453333333333333
  },
  "final test": {
   "cases": 300,
@@ -273,12 +273,12 @@
    "A bill is enough": {
     "shops": {
      "honest": 10411,
-     "bad": 943
+     "bad": 863
     },
     "groups": {
      "WITNESS": {
       "honest": 10411,
-      "bad": 824
+      "bad": 751
      },
      "STOP": {
       "honest": 0,
@@ -286,7 +286,7 @@
      },
      "ASK": {
       "honest": 0,
-      "bad": 119
+      "bad": 112
      },
      "CHECK": {
       "honest": 0,
@@ -294,10 +294,10 @@
      }
     },
     "bad_cleared": [
-     824,
-     943,
-     0.8510844762271575,
-     0.893496243504633
+     751,
+     863,
+     0.8461473893740348,
+     0.891011510244996
     ],
     "honest_cleared": [
      10411,
@@ -309,55 +309,59 @@
      0,
      10411
     ],
-    "precision": 0.9266577659101024,
+    "precision": 0.9327181508690199,
     "money": {
      "honest": 27488950,
-     "bad": 50335147
+     "bad": 44473931
     },
     "bad_cleared_by_kind": {
-     "forger": [
-      130,
-      130
-     ],
-     "borrower": [
-      133,
-      133
-     ],
-     "careful": [
-      158,
-      158
+     "pump": [
+      97,
+      97
      ],
      "lazy": [
-      8,
-      127
+      6,
+      118
+     ],
+     "forger": [
+      105,
+      105
      ],
      "neighbour": [
-      127,
-      127
+      106,
+      106
+     ],
+     "borrower": [
+      114,
+      114
+     ],
+     "careful": [
+      89,
+      89
      ],
      "ring": [
-      268,
-      268
+      234,
+      234
      ]
     }
    },
    "Each shop sends its own pack": {
     "shops": {
      "honest": 10411,
-     "bad": 943
+     "bad": 863
     },
     "groups": {
      "WITNESS": {
-      "honest": 7126,
-      "bad": 705
+      "honest": 6019,
+      "bad": 554
      },
      "STOP": {
       "honest": 0,
       "bad": 0
      },
      "ASK": {
-      "honest": 3285,
-      "bad": 238
+      "honest": 4392,
+      "bad": 309
      },
      "CHECK": {
       "honest": 0,
@@ -365,206 +369,218 @@
      }
     },
     "bad_cleared": [
-     705,
-     943,
-     0.7189224262110019,
-     0.7742962916822551
+     554,
+     863,
+     0.6093953519957414,
+     0.6732399068566257
     ],
     "honest_cleared": [
-     7126,
+     6019,
      10411,
-     0.6754746446928306,
-     0.6933259715354566
+     0.5686247880167935,
+     0.5875945826167455
     ],
     "honest_accused": [
      0,
      10411
     ],
-    "precision": 0.9099731835014685,
+    "precision": 0.915715807089609,
     "money": {
-     "honest": 17785708,
-     "bad": 42433735
+     "honest": 15444787,
+     "bad": 31559548
     },
     "bad_cleared_by_kind": {
-     "forger": [
-      24,
-      130
-     ],
-     "borrower": [
-      133,
-      133
-     ],
-     "careful": [
-      156,
-      158
+     "pump": [
+      0,
+      97
      ],
      "lazy": [
       0,
-      127
+      118
+     ],
+     "forger": [
+      20,
+      105
      ],
      "neighbour": [
-      126,
-      127
+      105,
+      106
+     ],
+     "borrower": [
+      114,
+      114
+     ],
+     "careful": [
+      86,
+      89
      ],
      "ring": [
-      266,
-      268
+      229,
+      234
      ]
     }
    },
    "Gawah, one shop at a time": {
     "shops": {
      "honest": 10411,
-     "bad": 943
+     "bad": 863
     },
     "groups": {
      "WITNESS": {
-      "honest": 5443,
-      "bad": 187
+      "honest": 5861,
+      "bad": 116
      },
      "STOP": {
-      "honest": 2266,
-      "bad": 2
+      "honest": 1967,
+      "bad": 4
      },
      "ASK": {
-      "honest": 2680,
-      "bad": 231
+      "honest": 2565,
+      "bad": 199
      },
      "CHECK": {
-      "honest": 22,
-      "bad": 523
+      "honest": 18,
+      "bad": 544
      }
     },
     "bad_cleared": [
-     187,
-     943,
-     0.1741005818778627,
-     0.22495412801236606
+     116,
+     863,
+     0.11327001863401424,
+     0.1587999881584609
     ],
     "honest_cleared": [
-     5443,
+     5861,
      10411,
-     0.5132111506071697,
-     0.5323968402047116
+     0.5534125982138755,
+     0.5724654564269172
     ],
     "honest_accused": [
-     22,
+     18,
      10411
     ],
-    "precision": 0.966785079928952,
+    "precision": 0.9805922703697507,
     "money": {
-     "honest": 12872621,
-     "bad": 10428194
+     "honest": 13844741,
+     "bad": 6081390
     },
     "bad_cleared_by_kind": {
-     "forger": [
-      0,
-      130
-     ],
-     "borrower": [
-      0,
-      133
-     ],
-     "careful": [
-      156,
-      158
+     "pump": [
+      1,
+      97
      ],
      "lazy": [
       0,
-      127
+      118
+     ],
+     "forger": [
+      0,
+      105
      ],
      "neighbour": [
-      4,
-      127
+      2,
+      106
+     ],
+     "borrower": [
+      0,
+      114
+     ],
+     "careful": [
+      86,
+      89
      ],
      "ring": [
       27,
-      268
+      234
      ]
     }
    },
    "Gawah, whole case": {
     "shops": {
      "honest": 10411,
-     "bad": 943
+     "bad": 863
     },
     "groups": {
      "WITNESS": {
-      "honest": 5142,
-      "bad": 157
+      "honest": 5544,
+      "bad": 86
      },
      "STOP": {
-      "honest": 2266,
-      "bad": 2
+      "honest": 1967,
+      "bad": 3
      },
      "ASK": {
-      "honest": 2981,
-      "bad": 99
+      "honest": 2882,
+      "bad": 90
      },
      "CHECK": {
-      "honest": 22,
-      "bad": 685
+      "honest": 18,
+      "bad": 684
      }
     },
     "bad_cleared": [
-     157,
-     943,
-     0.1440762075139811,
-     0.1916099304841804
+     86,
+     863,
+     0.08140736935332278,
+     0.12144583935285837
     ],
     "honest_cleared": [
-     5142,
+     5544,
      10411,
-     0.4843008049331229,
-     0.5035050585761216
+     0.522919170532927,
+     0.5420842184768492
     ],
     "honest_accused": [
-     22,
+     18,
      10411
     ],
-    "precision": 0.970371768258162,
+    "precision": 0.9847246891651865,
     "money": {
-     "honest": 12008158,
-     "bad": 9461549
+     "honest": 13000456,
+     "bad": 4912751
     },
     "bad_cleared_by_kind": {
-     "forger": [
-      0,
-      130
-     ],
-     "borrower": [
-      0,
-      133
-     ],
-     "careful": [
-      156,
-      158
+     "pump": [
+      1,
+      97
      ],
      "lazy": [
       0,
-      127
+      118
+     ],
+     "forger": [
+      0,
+      105
      ],
      "neighbour": [
-      1,
-      127
+      0,
+      106
+     ],
+     "borrower": [
+      0,
+      114
+     ],
+     "careful": [
+      85,
+      89
      ],
      "ring": [
       0,
-      268
+      234
      ]
     }
    }
   },
   "leads": {
    "doors": 311,
-   "found": 305,
-   "leads_shown": 333,
-   "leads_right": 305,
+   "found": 306,
+   "leads_shown": 325,
+   "leads_right": 306,
    "found_by_exact_text": 27
   },
-  "stoppable_rupees": 7041023,
-  "disputed_rupees": 85363737,
-  "shops_per_case": 37.846666666666664,
-  "rows_to_look_at": 12.623333333333333
+  "stoppable_rupees": 6418622,
+  "disputed_rupees": 79445624,
+  "shops_per_case": 37.58,
+  "rows_to_look_at": 12.246666666666666
  }
 }

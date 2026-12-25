@@ -1,23 +1,23 @@
 
-== practice: 150 cases, 5431 shops, 462 dishonest
+== practice: 150 cases, 5423 shops, 454 dishonest
                                    dishonest marked proven       honest proven  honest under CHECK
-A bill is enough                   380/462   82.3%         4969/4969  100.0%           0   0.0%
-Each shop sends its own pack       274/462   59.3%         3193/4969   64.3%           0   0.0%
-Gawah, one shop at a time           25/462    5.4%         2419/4969   48.7%           1   0.0%
-Gawah, whole case                    0/462    0.0%         2298/4969   46.2%           1   0.0%
-   by kind, whole case: {'borrower': '0/91', 'lazy': '0/92', 'ring': '0/174', 'forger': '0/105'}
-   by kind, one at a time: {'borrower': '0/91', 'lazy': '0/92', 'ring': '25/174', 'forger': '0/105'}
-   groups: {'WITNESS': {'honest': 2298, 'bad': 0}, 'STOP': {'honest': 1251, 'bad': 0}, 'ASK': {'honest': 1419, 'bad': 46}, 'CHECK': {'honest': 1, 'bad': 416}}
-   leads: {'doors': 144, 'found': 140, 'leads_shown': 148, 'leads_right': 143, 'found_by_exact_text': 5} | money still stoppable 9.1% | rows to look at 12.5 of 36.2
+A bill is enough                   359/454   79.1%         4969/4969  100.0%           0   0.0%
+Each shop sends its own pack       259/454   57.0%         2720/4969   54.7%           0   0.0%
+Gawah, one shop at a time           17/454    3.7%         2596/4969   52.2%           1   0.0%
+Gawah, whole case                    0/454    0.0%         2459/4969   49.5%           1   0.0%
+   by kind, whole case: {'forger': '0/102', 'lazy': '0/106', 'borrower': '0/90', 'ring': '0/156'}
+   by kind, one at a time: {'forger': '0/102', 'lazy': '0/106', 'borrower': '0/90', 'ring': '17/156'}
+   groups: {'WITNESS': {'honest': 2459, 'bad': 0}, 'STOP': {'honest': 1096, 'bad': 0}, 'ASK': {'honest': 1413, 'bad': 63}, 'CHECK': {'honest': 1, 'bad': 391}}
+   leads: {'doors': 144, 'found': 140, 'leads_shown': 146, 'leads_right': 143, 'found_by_exact_text': 5} | money still stoppable 8.4% | rows to look at 12.5 of 36.2
 
-== final test: 300 cases, 11354 shops, 943 dishonest
+== final test: 300 cases, 11274 shops, 863 dishonest
                                    dishonest marked proven       honest proven  honest under CHECK
-A bill is enough                   824/943   87.4%        10411/10411 100.0%           0   0.0%
-Each shop sends its own pack       705/943   74.8%         7126/10411  68.4%           0   0.0%
-Gawah, one shop at a time          187/943   19.8%         5443/10411  52.3%          22   0.2%
-Gawah, whole case                  157/943   16.6%         5142/10411  49.4%          22   0.2%
-   by kind, whole case: {'forger': '0/130', 'borrower': '0/133', 'careful': '156/158', 'lazy': '0/127', 'neighbour': '1/127', 'ring': '0/268'}
-   by kind, one at a time: {'forger': '0/130', 'borrower': '0/133', 'careful': '156/158', 'lazy': '0/127', 'neighbour': '4/127', 'ring': '27/268'}
-   groups: {'WITNESS': {'honest': 5142, 'bad': 157}, 'STOP': {'honest': 2266, 'bad': 2}, 'ASK': {'honest': 2981, 'bad': 99}, 'CHECK': {'honest': 22, 'bad': 685}}
-   leads: {'doors': 311, 'found': 305, 'leads_shown': 333, 'leads_right': 305, 'found_by_exact_text': 27} | money still stoppable 8.2% | rows to look at 12.6 of 37.8
-12s
+A bill is enough                   751/863   87.0%        10411/10411 100.0%           0   0.0%
+Each shop sends its own pack       554/863   64.2%         6019/10411  57.8%           0   0.0%
+Gawah, one shop at a time          116/863   13.4%         5861/10411  56.3%          18   0.2%
+Gawah, whole case                   86/863   10.0%         5544/10411  53.3%          18   0.2%
+   by kind, whole case: {'pump': '1/97', 'lazy': '0/118', 'forger': '0/105', 'neighbour': '0/106', 'borrower': '0/114', 'careful': '85/89', 'ring': '0/234'}
+   by kind, one at a time: {'pump': '1/97', 'lazy': '0/118', 'forger': '0/105', 'neighbour': '2/106', 'borrower': '0/114', 'careful': '86/89', 'ring': '27/234'}
+   groups: {'WITNESS': {'honest': 5544, 'bad': 86}, 'STOP': {'honest': 1967, 'bad': 3}, 'ASK': {'honest': 2882, 'bad': 90}, 'CHECK': {'honest': 18, 'bad': 684}}
+   leads: {'doors': 311, 'found': 306, 'leads_shown': 325, 'leads_right': 306, 'found_by_exact_text': 27} | money still stoppable 8.1% | rows to look at 12.2 of 37.6
+15s
