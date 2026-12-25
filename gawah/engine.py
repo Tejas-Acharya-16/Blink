@@ -9,6 +9,7 @@ can be traced to a record. It never lifts a hold and never blames a shop: it sor
   CHECK    two records contradict each other, so the officer should look here first
 """
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 
 from .address import clean, group
 
@@ -209,3 +210,52 @@ def leads(rows):
                         "names": sorted({info[k][2]["name"] for k in g}), "shops": sorted(shops), "rrns": g,
                         "rupees": sum(info[k][1]["amount"] for k in g)})
     return sorted(out, key=lambda x: -x["rupees"])
+
+
+def report(result, gw, case_no="", now=None):
+    """Render the case as a plain record an officer can file.
+
+    It reads only what sort_case already decided, so it adds nothing to the decision and every
+    line traces back to a gateway, courier or shop record. Most urgent first: check, ask, stop, proven."""
+    rows = result.get("rows", [])
+    titles = {
+        CHECK: "CHECK FIRST  (two records disagree)",
+        ASK: "ONE QUESTION  (one thing missing)",
+        STOP: "STOP AND HOLD  (goods not sent; money can be kept for the victim)",
+        WITNESS: "PROVEN  (the sale is shown from records the shop does not control)",
+    }
+    lines = ["GAWAH  —  CASE RECORD"]
+    head = f"Case {case_no}".rstrip()
+    if now:
+        head += f"      prepared {datetime.fromtimestamp(now, timezone.utc).strftime('%d %b %Y')}"
+    lines.append(head)
+    lines.append(f"{len(rows)} frozen shops in this case. This sheet only sorts them from records. "
+                 "It lifts no hold and blames no one; the officer decides.")
+    lines.append("Summary: " + ", ".join(f"{sum(1 for r in rows if r.group == g)} {g.lower()}" for g in (CHECK, ASK, STOP, WITNESS)))
+    for g in (CHECK, ASK, STOP, WITNESS):
+        grp = sorted((r for r in rows if r.group == g), key=lambda r: -r.rupees)
+        if not grp:
+            continue
+        lines += ["", "== " + titles[g] + " =="]
+        for r in grp:
+            n = len(r.payments)
+            lines.append(f"- {gw.shop(r.shop)['name']}  —  Rs {r.rupees:,}  ({n} payment{'' if n == 1 else 's'})")
+            if r.question:
+                lines.append(f"    question for the shop: {r.question}")
+            seen = {}
+            for c in r.checks:                                  # collapse the same check repeated per payment
+                seen[(c.state, c.fact, c.source)] = seen.get((c.state, c.fact, c.source), 0) + 1
+            for (state, fact, source), k in seen.items():
+                lines.append(f"    [{state}] {fact}{f' [x{k}]' if k > 1 else ''} ({source})")
+    leads_ = result.get("leads", [])
+    if leads_:
+        lines += ["", "== SHARED DOORS  (leads to trace, never proof on their own) =="]
+        for L in leads_:
+            where = L["addresses"][0] if L.get("addresses") else ""
+            lines.append(f"- PIN {L['pin']}: {len(L['shops'])} shops sent goods to the same door  —  Rs {L['rupees']:,}"
+                         + (f"  —  {where}" if where else ""))
+    unknown = result.get("unknown", [])
+    if unknown:
+        lines += ["", "Numbers in the notice not found in our records: " + ", ".join(unknown)]
+    lines += ["", "Every line above traces to one record. Gawah sorts; it does not decide."]
+    return "\n".join(lines)

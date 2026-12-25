@@ -6,7 +6,7 @@ import threading
 import webbrowser
 from pathlib import Path
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, Response, jsonify, request, send_from_directory
 
 from gawah import brain, engine, letters
 from gawah.records import Records
@@ -94,7 +94,16 @@ def sort():
         rows.append({"id": r.shop, "name": sh["name"], "fake": sh.get("fake", ""), "group": r.group, "rupees": r.rupees, "why": r.why, "question": r.question,
                      "checks": [c.__dict__ for c in r.checks], "reply": next((p["right_awb"] for p in r.payments if p.get("right_awb")), ""),
                      "payments": [{"rrn": p["rrn"], "amount": p["amount"], "time": p["time"], "awb": p.get("awb", ""), "order": p["order"] and {k: p["order"][k] for k in ("id", "name", "pin", "address")}} for p in r.payments]})
-    return jsonify(rows=rows, leads=s["leads"])
+    return jsonify(rows=rows, leads=s["leads"], record=engine.report(s, rec, case_no=CASE.get("case_no", ""), now=rec.now))
+
+
+@app.get("/download/sheet")
+def download_sheet():
+    rec = Records(json.loads(json.dumps(CASE)))
+    s = engine.sort_case(list(rec.pay), rec, rec.now)
+    text = engine.report(s, rec, case_no=CASE.get("case_no", ""), now=rec.now)
+    return Response(text, mimetype="text/plain",
+                    headers={"Content-Disposition": "attachment; filename=gawah-case-record.txt"})
 
 
 if __name__ == "__main__":

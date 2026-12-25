@@ -66,6 +66,18 @@ def counter(entry="chip", terminal="TID1", **order_change):
     return d
 
 
+def test_report_reads_as_a_filed_record():
+    d, _, _ = two_shops()
+    rec = Records(d)
+    s = E.sort_case(list(rec.pay), rec, rec.now)
+    rep = E.report(s, rec, case_no="FIR-7/2026", now=rec.now)
+    assert "CASE RECORD" in rep and "FIR-7/2026" in rep
+    assert "lifts no hold" in rep
+    for r in s["rows"]:                                   # every shop in the case is on the record
+        assert rec.shop(r.shop)["name"] in rep
+    assert any(src in rep for src in ("(Gateway)", "(Courier)", "(Shop)"))   # and it is traceable
+
+
 def test_counter_sale_card_present_is_a_witness():
     assert result(counter())["A"].group == E.WITNESS
 
