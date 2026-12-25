@@ -1,0 +1,117 @@
+{
+ "letters": 90,
+ "readers": {
+  "Tesseract": {
+   "all": {
+    "payments": 285,
+    "confirmed": 124,
+    "person": 10,
+    "missed": 151,
+    "wrong_confirmed": 0,
+    "wrong_suggested": 1,
+    "wrong_if_number_alone": 0
+   },
+   "clean": {
+    "payments": 94,
+    "confirmed": 52,
+    "person": 0,
+    "missed": 42,
+    "wrong_confirmed": 0,
+    "wrong_suggested": 1,
+    "wrong_if_number_alone": 0
+   },
+   "English": {
+    "payments": 137,
+    "confirmed": 60,
+    "person": 2,
+    "missed": 75,
+    "wrong_confirmed": 0,
+    "wrong_suggested": 0,
+    "wrong_if_number_alone": 0
+   },
+   "scan": {
+    "payments": 94,
+    "confirmed": 49,
+    "person": 0,
+    "missed": 45,
+    "wrong_confirmed": 0,
+    "wrong_suggested": 0,
+    "wrong_if_number_alone": 0
+   },
+   "photo": {
+    "payments": 97,
+    "confirmed": 23,
+    "person": 10,
+    "missed": 64,
+    "wrong_confirmed": 0,
+    "wrong_suggested": 0,
+    "wrong_if_number_alone": 0
+   },
+   "Hindi": {
+    "payments": 148,
+    "confirmed": 64,
+    "person": 8,
+    "missed": 76,
+    "wrong_confirmed": 0,
+    "wrong_suggested": 1,
+    "wrong_if_number_alone": 0
+   }
+  },
+  "RapidOCR": {
+   "all": {
+    "payments": 285,
+    "confirmed": 262,
+    "person": 6,
+    "missed": 17,
+    "wrong_confirmed": 0,
+    "wrong_suggested": 0,
+    "wrong_if_number_alone": 0
+   },
+   "clean": {
+    "payments": 94,
+    "confirmed": 88,
+    "person": 0,
+    "missed": 6,
+    "wrong_confirmed": 0,
+    "wrong_suggested": 0,
+    "wrong_if_number_alone": 0
+   },
+   "English": {
+    "payments": 137,
+    "confirmed": 134,
+    "person": 2,
+    "missed": 1,
+    "wrong_confirmed": 0,
+    "wrong_suggested": 0,
+    "wrong_if_number_alone": 0
+   },
+   "scan": {
+    "payments": 94,
+    "confirmed": 88,
+    "person": 0,
+    "missed": 6,
+    "wrong_confirmed": 0,
+    "wrong_suggested": 0,
+    "wrong_if_number_alone": 0
+   },
+   "photo": {
+    "payments": 97,
+    "confirmed": 86,
+    "person": 6,
+    "missed": 5,
+    "wrong_confirmed": 0,
+    "wrong_suggested": 0,
+    "wrong_if_number_alone": 0
+   },
+   "Hindi": {
+    "payments": 148,
+    "confirmed": 128,
+    "person": 4,
+    "missed": 16,
+    "wrong_confirmed": 0,
+    "wrong_suggested": 0,
+    "wrong_if_number_alone": 0
+   }
+  }
+ }
+}
