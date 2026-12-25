@@ -54,24 +54,43 @@ def _off(a, b):
     return sum(x != y for x, y in zip(a, b)) if len(a) == len(b) else 99
 
 
-def match(text, gw, ledger_by_amount):
-    """ledger_by_amount: {amount: [payments]}. Returns one entry per payment the letter seems to name."""
+def match(text, gw, ledger_by_amount, extra=None):
+    """ledger_by_amount: {amount: [payments]}. Returns one entry per payment the letter seems to name.
+
+    extra, when given, is the AI reader's output (gawah/brain.py): {numbers, amounts, dates}.
+    Its numbers join the ones the rules found and go through the very same check below, so a
+    number the AI read counts only when its amount and date agree with one real payment. The AI
+    never sees the ledger and can never confirm a payment on its own."""
     numbers, maybe, amounts, dates = pull(text)
+    ai = set()
+    if extra:
+        for n in extra.get("numbers", []):
+            c = re.sub(r"\D", "", str(n))
+            if len(c) == 12 and c not in numbers and c not in maybe:
+                numbers.append(c)
+                ai.add(c)
+        amounts |= {int(a) for a in extra.get("amounts", [])}
+        for d in extra.get("dates", []):
+            try:
+                dates.add(datetime.strptime(str(d)[:10], "%Y-%m-%d").date())
+            except ValueError:
+                pass
     out = []
     for n in numbers + maybe:
+        by = "ai" if n in ai else "ocr"
         p = gw.payment(n)
         if p and p["amount"] in amounts and _day(p["time"]) in dates:
-            out.append({"read": n, "status": CONFIRMED, "rrn": n})
+            out.append({"read": n, "status": CONFIRMED, "rrn": n, "by": by})
             continue
         if n in maybe:
             continue
         near = sorted((_off(n, q["rrn"]), q["rrn"]) for a in amounts for q in ledger_by_amount.get(a, []) if _day(q["time"]) in dates)
         if near and near[0][0] <= 3 and (len(near) == 1 or near[1][0] > near[0][0]) and near[0][1] not in numbers:
-            out.append({"read": n, "status": CONFIRM, "rrn": near[0][1]})
+            out.append({"read": n, "status": CONFIRM, "rrn": near[0][1], "by": by})
         elif p:
-            out.append({"read": n, "status": CONFIRM, "rrn": n})
+            out.append({"read": n, "status": CONFIRM, "rrn": n, "by": by})
         else:
-            out.append({"read": n, "status": NOT_OURS, "rrn": None})
+            out.append({"read": n, "status": NOT_OURS, "rrn": None, "by": by})
     return out
 
 

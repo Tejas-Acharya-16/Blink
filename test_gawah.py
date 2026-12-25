@@ -82,6 +82,44 @@ def test_counter_sale(entry, terminal, order_change, want):
     assert result(counter(entry, terminal, **order_change))["A"].group == want
 
 
+def test_ai_candidate_still_needs_amount_and_date_to_agree():
+    # the OCR text is empty; the AI alone proposes the real payment's number, amount and date
+    d, p = world()
+    rec = Records(d)
+    day = L._day(p["time"]).isoformat()
+    good = {"numbers": ["600000000001"], "amounts": [500], "dates": [day]}
+    got = L.match("", rec, rec.by_amount(), good)
+    assert any(g["status"] == L.CONFIRMED and g["rrn"] == "600000000001" and g["by"] == "ai" for g in got)
+
+
+def test_ai_cannot_confirm_a_payment_that_is_not_ours():
+    d, p = world()
+    rec = Records(d)
+    day = L._day(p["time"]).isoformat()
+    bad = {"numbers": ["999999999999"], "amounts": [500], "dates": [day]}
+    got = L.match("", rec, rec.by_amount(), bad)
+    assert all(g["rrn"] != "999999999999" for g in got)              # never becomes a real reference
+    assert not any(g["status"] == L.CONFIRMED for g in got)          # and nothing is confirmed off a made-up number
+
+
+def test_ai_reader_is_off_without_a_key(monkeypatch):
+    from gawah import brain
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert brain.read_notice("Notice: UTR 635114104223 Rs. 20,799 on 15/11/2026") is None
+
+
+def test_ai_parse_pulls_triples_and_ignores_junk():
+    from gawah import brain
+    rows = [{"number": "6351 1410 4223", "amount": "Rs. 20,799/-", "date": "2026-11-15"},
+            {"number": "", "amount": 10}, "garbage", {"number": "abc"}]
+    got = brain.parse(rows)
+    assert got["numbers"] == ["635114104223"]
+    assert 20799 in got["amounts"]
+    assert got["dates"] == ["2026-11-15"]
+    assert brain.parse([]) is None
+    assert brain.parse([{"amount": 5}]) is None   # no number -> nothing the checker can use
+
+
 def two_shops(**extra):
     d, p = world()
     q = json.loads(json.dumps(p))

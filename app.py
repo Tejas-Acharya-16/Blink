@@ -8,7 +8,7 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from gawah import engine, letters
+from gawah import brain, engine, letters
 from gawah.records import Records
 from gawah.tricks import TRICKS, add
 
@@ -50,11 +50,12 @@ def read(name):
         except Exception as e:  # the reader is optional: the saved reading still works
             how = f"saved, because the reader did not start ({type(e).__name__})"
     rec = Records(CASE)
-    found = letters.match(text, rec, rec.by_amount())
+    extra = brain.read_notice(text)  # AI reader; None when no key is set, so OCR alone is used
+    found = letters.match(text, rec, rec.by_amount(), extra)
     for f in found:
         p = rec.payment(f["rrn"]) if f["rrn"] else None
         f.update(amount=p and p["amount"], shop=p and rec.shop(p["shop"])["name"])
-    return jsonify(how=how, found=found, short=letters.looks_short(text, found))
+    return jsonify(how=how, found=found, short=letters.looks_short(text, found), ai=bool(extra))
 
 
 @app.post("/api/sort")
