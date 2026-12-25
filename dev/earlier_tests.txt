@@ -1,0 +1,18 @@
+First test, 25 Dec 2026, limits frozen, run once. Engine md5 0f6977dba65fcd1f1103784227e4975b.
+Afterwards one check was added (two shops claiming one parcel), so it was tested again on new cases, below.
+
+300 cases, 11123 shops, 892 dishonest
+                                   dishonest marked proven       honest proven  honest under CHECK
+A bill is enough                   766/892   85.9%        10231/10231 100.0%           0   0.0%
+Each shop sends its own pack       635/892   71.2%         7089/10231  69.3%           0   0.0%
+Gawah, one shop at a time          183/892   20.5%         5430/10231  53.1%          24   0.2%
+Gawah, whole case                  133/892   14.9%         5164/10231  50.5%          26   0.3%
+   by kind, whole case: forger 0/156, ring 0/298, careful 133/135, borrower 0/165, lazy 0/138
+   by kind, one at a time: forger 0/156, ring 49/298, careful 133/135, borrower 1/165, lazy 0/138
+   leads: 304 of 312 doors found, 305 of 330 leads right, 16 found by exact text
+
+
+Second test, 300 new cases, "neighbour" cheat added: whole case marked 119 of 910 cheats proven (all 119 "careful"), honest proven 4726/10028 = 47.1%.
+A separate check of the assumptions then let 1 of 240 other cheats through: it borrowed a parcel from a shop that had not answered.
+One check was added for that (the courier's pickup PIN must be the shop's), and a check that was unfair to the real sender was corrected.
+The version in this repo was then tested on 300 more new cases: results.txt
