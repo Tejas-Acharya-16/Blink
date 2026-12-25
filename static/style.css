@@ -79,3 +79,7 @@ aside .x{float:right;background:none;border:0;font-size:1.6rem;line-height:1;pad
 @media(max-width:900px){.desk,.door{grid-template-columns:1fr}.groups{grid-template-columns:1fr 1fr}.groups p{min-height:0}.note{display:none}header{flex-wrap:wrap;gap:.4rem 1rem}}
 @media(max-width:560px){.groups{grid-template-columns:1fr}.paper table{font-size:.86rem}nav button{padding:.35rem .4rem}}
 @media print{header,.bar,aside,.pick{display:none!important}html{background:#fff;font-size:12px}main{padding:0}.paper{border:0;padding:0;max-width:none}.paper h2{break-after:avoid}tr{break-inside:avoid}.lead,.m b{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.brief{max-width:900px;margin:0 auto 1.2rem;background:var(--sheet);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:6px;padding:1rem 1.2rem}
+.brief h2{margin:0 0 .3rem;font-size:1.05rem}
+.brief p{margin:.2rem 0 .7rem;max-width:70ch}
+@media print{.brief{display:none!important}}

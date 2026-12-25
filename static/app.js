@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s), main = $('#main'), drawer = $('#drawer');
-const S = {view: 'letters', info: null, page: 0, read: {}, sorted: null, tricks: [], replies: {}, decided: {}, busy: false, verdict: ''};
+const S = {view: 'letters', info: null, page: 0, read: {}, sorted: null, tricks: [], replies: {}, decided: {}, busy: false, verdict: '', brief: null};
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rs = n => '₹' + Math.round(n).toLocaleString('en-IN');
 const day = t => new Date(t * 1000).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', timeZone: 'UTC'});
@@ -133,12 +133,24 @@ function sheet() {
   const amount = r => h('td', {class: 'n'}, rs(r.rupees)), shop = r => h('td', {}, `${label(r.id)}. ${r.name}`), pays = r => h('td', {}, r.payments.map(p => p.rrn).join(', ')), n = Object.keys(S.decided).length;
   return [
     h('div', {class: 'bar'}, h('p', {}, n ? `${n} of ${R.length} decided by the officer` : 'The officer decides each line. Gawah never releases money.'), h('button', {class: 'go', onclick: () => print()}, 'Print the sheet')),
+    h('section', {class: 'brief'},
+      h('h2', {}, 'Officer briefing'),
+      S.brief ? h('p', {}, S.brief.text) : h('p', {class: 'quiet'}, 'Gawah can read the whole case and write the officer a short briefing, grounded only in these records.'),
+      S.brief && !S.brief.ai ? h('p', {class: 'quiet'}, 'Plain version. Add your API key in a .env file to get the AI-written briefing.') : null,
+      h('button', {class: 'ghost', disabled: S.busy, onclick: writeBrief}, S.busy ? 'Writing…' : S.brief ? 'Write it again' : 'Write the briefing with AI')),
     h('article', {class: 'paper'}, h('h1', {}, `Case ${S.info.case_no}`), h('p', {}, `${R.length} shops, ${rs(sum(R))} on hold, one sheet instead of ${R.length} letters. Sample data.`),
       h('h2', {}, 'Where the goods went'), S.sorted.leads.length ? S.sorted.leads.map(l => h('div', {class: 'lead'}, h('strong', {}, `${l.addresses[0]}, PIN ${l.pin}`), h('p', {}, `${l.shops.length} shops (${l.shops.map(label).join(', ')}) sent ${rs(l.rupees)} of goods here, under the names ${l.names.join(', ')}. A lead, not proof: innocent people can share an address.`))) : h('p', {}, 'No door received goods from three or more shops.'),
       h('h2', {}, `Check first: ${of('CHECK').length}`), table('CHECK', ['Shop', 'What contradicts', 'On hold'], r => [shop(r), h('td', {}, r.why), amount(r)]),
       h('h2', {}, `Stop the parcel: ${of('STOP').length}`), h('p', {class: 'quiet'}, `${rs(sum(of('STOP')))} can still go back to the victim.`), table('STOP', ['Shop', 'Payment', 'On hold'], r => [shop(r), pays(r), amount(r)]),
       h('h2', {}, `Sale proven: ${of('WITNESS').length}`), table('WITNESS', ['Shop', 'Payment', 'Delivered to', 'On hold'], r => [shop(r), pays(r), h('td', {}, r.payments.map(p => p.order ? `${p.order.name}, PIN ${p.order.pin}` : '').join('; ')), amount(r)]),
       h('h2', {}, `Waiting for one answer: ${of('ASK').length}`), table('ASK', ['Shop', 'Question sent', 'On hold'], r => [shop(r), h('td', {}, r.question), amount(r)]))];
+}
+
+async function writeBrief() {
+  S.busy = true; draw();
+  try { const r = await post('/api/brief', {}); S.brief = {text: r.briefing, ai: r.ai}; }
+  catch (e) { alertBar(e.message); }
+  S.busy = false; draw();
 }
 
 function draw() {

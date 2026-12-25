@@ -106,6 +106,25 @@ def download_sheet():
                     headers={"Content-Disposition": "attachment; filename=gawah-case-record.txt"})
 
 
+@app.post("/api/brief")
+def brief():
+    rec = Records(CASE)
+    s = engine.sort_case(list(rec.pay), rec, rec.now)
+    rows = s["rows"]
+    summary = {
+        "total": sum(r.rupees for r in rows),
+        "shops": len(rows),
+        "groups": {g: sum(1 for r in rows if r.group == g) for g in ("CHECK", "ASK", "STOP", "WITNESS")},
+        "check": [{"name": rec.shop(r.shop)["name"], "why": r.why, "rupees": r.rupees} for r in rows if r.group == "CHECK"],
+        "leads": [{"pin": L["pin"], "shops": len(L["shops"]), "rupees": L["rupees"],
+                   "address": (L["addresses"][0] if L.get("addresses") else "")} for L in s["leads"]],
+    }
+    ai = brain.brief(summary)
+    return jsonify(ai=bool(ai),
+                   briefing=ai["briefing"] if ai else brain.brief_fallback(summary),
+                   shops=ai["shops"] if ai else {})
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
     if os.environ.get("GAWAH_OPEN"):

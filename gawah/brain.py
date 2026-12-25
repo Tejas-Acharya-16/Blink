@@ -56,6 +56,83 @@ def read_notice(text):
     return parse(rows)
 
 
+def _call(user_content, max_tokens):
+    """One call to the model. Returns the text, or None if there is no key or the call fails."""
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        return None
+    body = json.dumps({
+        "model": MODEL,
+        "max_tokens": max_tokens,
+        "messages": [{"role": "user", "content": user_content}],
+    }).encode()
+    req = urllib.request.Request(ENDPOINT, data=body, headers={
+        "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json",
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            data = json.load(r)
+        return "".join(b.get("text", "") for b in data.get("content", []) if isinstance(b, dict))
+    except Exception:
+        return None
+
+
+BRIEF_PROMPT = (
+    "You are writing a short briefing for a police officer about the frozen shops in ONE online-fraud case. "
+    "Use ONLY the facts in the JSON below. Do not invent names, numbers, shops or conclusions, and do not accuse "
+    "beyond what the facts say. Write a 'briefing' of 3 to 4 plain sentences: the scale (money on hold and number "
+    "of shops), which shops to check first and the reason given for them, where the goods appear to have gone (the "
+    "shared delivery address, if any), and that the officer decides each line and no money is released automatically. "
+    "Then, in 'shops', give one short plain sentence for each shop listed under 'check', keyed by its exact name, "
+    'saying what contradicts in its record. Return ONLY JSON: {"briefing":"...","shops":{"Name":"..."}}.'
+)
+
+
+def brief(summary):
+    """Writes the officer's briefing from the sorted case. Returns {"briefing", "shops"} or None.
+
+    None means the writer is off (no key) or the call failed; the caller then uses brief_fallback."""
+    if not os.environ.get("ANTHROPIC_API_KEY") or not summary:
+        return None
+    txt = _call(BRIEF_PROMPT + "\n\nCASE:\n" + json.dumps(summary)[:6000], 900)
+    if not txt:
+        return None
+    m = re.search(r"\{.*\}", txt, re.S)
+    try:
+        out = json.loads(m.group(0)) if m else None
+    except ValueError:
+        return None
+    if not isinstance(out, dict) or not out.get("briefing"):
+        return None
+    shops = out.get("shops") if isinstance(out.get("shops"), dict) else {}
+    return {"briefing": str(out["briefing"]).strip(), "shops": {str(k): str(v) for k, v in shops.items()}}
+
+
+def _inr(n):
+    """Indian digit grouping: 248062 -> 2,48,062; 47009 -> 47,009."""
+    s = str(int(n))
+    if len(s) <= 3:
+        return s
+    head = re.sub(r"(?<=\d)(?=(\d\d)+$)", ",", s[:-3])
+    return head + "," + s[-3:]
+
+
+def brief_fallback(summary):
+    """A plain briefing from the same facts, with no model. Always works, so the sheet is never empty."""
+    g = summary.get("groups", {})
+    money = "\u20b9" + _inr(summary.get("total", 0))
+    parts = [f"{summary.get('shops', 0)} shops are frozen in this case, with {money} on hold."]
+    if g.get("CHECK"):
+        parts.append(f"{g['CHECK']} need checking first, where two records disagree.")
+    if g.get("WITNESS"):
+        parts.append(f"{g['WITNESS']} are proven sales that can be cleared.")
+    leads = summary.get("leads") or []
+    if leads:
+        parts.append(f"{leads[0]['shops']} shops sent goods to one address (PIN {leads[0]['pin']}) \u2014 a lead to where the goods went.")
+    parts.append("The officer decides each line; Gawah releases no money.")
+    return " ".join(parts)
+
+
 def parse(rows):
     """Pulls numbers, amounts and dates out of the model's rows. Kept apart so it can be tested."""
     nums, amts, dates = [], [], []

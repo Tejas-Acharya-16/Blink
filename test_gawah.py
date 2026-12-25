@@ -120,6 +120,20 @@ def test_ai_reader_is_off_without_a_key(monkeypatch):
     assert brain.read_notice("Notice: UTR 635114104223 Rs. 20,799 on 15/11/2026") is None
 
 
+def test_ai_briefing_is_off_without_a_key(monkeypatch):
+    from gawah import brain
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert brain.brief({"total": 100, "shops": 3, "groups": {"CHECK": 1}}) is None
+
+
+def test_briefing_fallback_always_writes_from_the_facts():
+    from gawah import brain
+    text = brain.brief_fallback({"total": 248062, "shops": 27, "groups": {"CHECK": 4, "WITNESS": 12},
+                                 "leads": [{"pin": "509572", "shops": 7, "rupees": 47009, "address": "x"}]})
+    assert "27 shops" in text and "\u20b92,48,062" in text  # Indian digit grouping
+    assert "4 need checking" in text and "509572" in text and "releases no money" in text
+
+
 def test_ai_parse_pulls_triples_and_ignores_junk():
     from gawah import brain
     rows = [{"number": "6351 1410 4223", "amount": "Rs. 20,799/-", "date": "2026-11-15"},
