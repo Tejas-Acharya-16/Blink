@@ -13,6 +13,22 @@ from gawah.records import Records
 from gawah.tricks import TRICKS, add
 
 ROOT = Path(__file__).parent
+
+
+def _load_env():
+    """Read a .env file next to app.py (KEY=value lines) so the AI reader can be turned on
+    by dropping ANTHROPIC_API_KEY in one file, with no shell set-up. The .env is gitignored."""
+    f = ROOT / ".env"
+    if not f.exists():
+        return
+    for line in f.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_env()
 app = Flask(__name__, static_folder=str(ROOT / "static"), static_url_path="/static")
 CASE = json.loads((ROOT / "data/case.json").read_text(encoding="utf-8"))
 SAVED = json.loads((ROOT / "data/readings.json").read_text(encoding="utf-8"))
