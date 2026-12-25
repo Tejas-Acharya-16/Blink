@@ -1,0 +1,87 @@
+"""Gawah demo server. Runs on your computer; nothing leaves it."""
+import json
+import os
+import re
+import threading
+import webbrowser
+from pathlib import Path
+
+from flask import Flask, jsonify, request, send_from_directory
+
+from gawah import engine, letters
+from gawah.records import Records
+from gawah.tricks import TRICKS, add
+
+ROOT = Path(__file__).parent
+app = Flask(__name__, static_folder=str(ROOT / "static"), static_url_path="/static")
+CASE = json.loads((ROOT / "data/case.json").read_text(encoding="utf-8"))
+SAVED = json.loads((ROOT / "data/readings.json").read_text(encoding="utf-8"))
+LETTERS = sorted((ROOT / "data").glob("letter*.jpg"), key=lambda p: int(re.sub(r"\D", "", p.stem)))
+_reading = threading.Lock()
+
+
+@app.get("/")
+def home():
+    return send_from_directory(app.static_folder, "index.html")
+
+
+@app.get("/letters/<name>")
+def letter(name):
+    if name not in SAVED:
+        return "No such letter", 404
+    return send_from_directory(ROOT / "data", name)
+
+
+@app.get("/api/case")
+def case():
+    return jsonify(case_no=CASE["case_no"], now=CASE["now"], letters=[p.name for p in LETTERS], shops=len(CASE["shops"]), payments=len(CASE["payments"]),
+                   rupees=sum(p["amount"] for p in CASE["payments"]), tricks=[{"id": k, "label": v[0], "note": v[1]} for k, v in TRICKS.items()])
+
+
+@app.post("/api/read/<name>")
+def read(name):
+    if name not in SAVED:
+        return jsonify(error="No such letter"), 404
+    how, text = "saved", SAVED[name]
+    if request.args.get("live"):
+        try:
+            with _reading:
+                text, how = letters.read_image(ROOT / "data" / name), "live"
+        except Exception as e:  # the reader is optional: the saved reading still works
+            how = f"saved, because the reader did not start ({type(e).__name__})"
+    rec = Records(CASE)
+    found = letters.match(text, rec, rec.by_amount())
+    for f in found:
+        p = rec.payment(f["rrn"]) if f["rrn"] else None
+        f.update(amount=p and p["amount"], shop=p and rec.shop(p["shop"])["name"])
+    return jsonify(how=how, found=found, short=letters.looks_short(text, found))
+
+
+@app.post("/api/sort")
+def sort():
+    body = request.get_json(silent=True) or {}
+    data = json.loads(json.dumps(CASE))
+    for n, trick in enumerate((body.get("tricks") or [])[:6]):
+        if trick in TRICKS:
+            add(data, trick, n)
+    for shop, text in (body.get("replies") or {}).items():
+        found = re.search(r"PX[\s-]?(\d{10})", str(text)[:500], re.I)
+        for p in data["payments"]:
+            if found and p["shop"] == shop and p.get("order"):
+                p["awb"] = "PX" + found[1]
+    rec = Records(data)
+    s = engine.sort_case(list(rec.pay), rec, rec.now)
+    rows = []
+    for r in s["rows"]:
+        sh = rec.shop(r.shop)
+        rows.append({"id": r.shop, "name": sh["name"], "fake": sh.get("fake", ""), "group": r.group, "rupees": r.rupees, "why": r.why, "question": r.question,
+                     "checks": [c.__dict__ for c in r.checks], "reply": next((p["right_awb"] for p in r.payments if p.get("right_awb")), ""),
+                     "payments": [{"rrn": p["rrn"], "amount": p["amount"], "time": p["time"], "awb": p.get("awb", ""), "order": p["order"] and {k: p["order"][k] for k in ("id", "name", "pin", "address")}} for p in r.payments]})
+    return jsonify(rows=rows, leads=s["leads"])
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 8000))
+    if os.environ.get("GAWAH_OPEN"):
+        threading.Timer(1.2, webbrowser.open, [f"http://127.0.0.1:{port}/"]).start()
+    app.run("127.0.0.1", port, threaded=True)

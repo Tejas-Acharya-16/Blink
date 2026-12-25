@@ -1,0 +1,2 @@
+case.json is derived from the Olist Brazilian E-Commerce dataset, CC BY-NC-SA 4.0.
+People, shops, addresses, phone numbers and parcel numbers are invented. The letters are samples from an invented police station.
