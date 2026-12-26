@@ -78,10 +78,12 @@ def read(name):
 def sort():
     body = request.get_json(silent=True) or {}
     data = json.loads(json.dumps(CASE))
-    for n, trick in enumerate((body.get("tricks") or [])[:6]):
-        if trick in TRICKS:
+    tricks = body.get("tricks")
+    for n, trick in enumerate((tricks if isinstance(tricks, list) else [])[:6]):
+        if isinstance(trick, str) and trick in TRICKS:
             add(data, trick, n)
-    for shop, text in (body.get("replies") or {}).items():
+    replies = body.get("replies")
+    for shop, text in (replies if isinstance(replies, dict) else {}).items():
         found = re.search(r"PX[\s-]?(\d{10})", str(text)[:500], re.I)
         for p in data["payments"]:
             if found and p["shop"] == shop and p.get("order"):

@@ -66,6 +66,16 @@ def counter(entry="chip", terminal="TID1", **order_change):
     return d
 
 
+def test_sort_endpoint_survives_malformed_input():
+    import app as appmod
+    c = appmod.app.test_client()
+    for body in [{"tricks": "nope", "replies": 123}, {"tricks": [{}, 42, ["x"]]},
+                 {"replies": {"shop": ["x"]}}, {}, None]:
+        r = c.post("/api/sort", json=body)
+        assert r.status_code == 200, (body, r.status_code)
+        assert r.get_json()["rows"]
+
+
 def test_report_reads_as_a_filed_record():
     d, _, _ = two_shops()
     rec = Records(d)
